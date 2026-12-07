@@ -9,6 +9,7 @@ Assistant professor working on computational modeling of cancer-immune interacti
 |----------|---------|
 | [README.md](README.md) | Project overview + **Implementation Status** (what is built, what remains) |
 | [PRD.md](PRD.md) | Behavioral specification for every feature — acceptance criteria and edge cases |
+| [AGENTS.md](AGENTS.md) | Exact commands (tests, docs build, doctests), file paths, invariants and sharp edges |
 
 Start any feature session by reading the relevant PRD entry and the Implementation Status section of `README.md`.
 
@@ -126,7 +127,7 @@ A feature is complete when **all** of the following are true:
 
 - Package entrypoint: `src/SmoreGSA.jl` — add `include(...)` and update `export` when adding new source files
 - Plots extension: `ext/SmoreGSAPlotsExt.jl` — activated by loading `RecipesBase` (or any Plots.jl backend)
-- No Makie extension: Makie users build the bar chart directly from `SensitivityResult` (see `docs/src/plotting.md`). Do not reintroduce a Makie extension — see PRD.md and SmoreBase's matching decision.
+- No Makie extension: Makie users build the bar chart directly from `SensitivityResult` (see `docs/src/ext/plotting.md`). Do not reintroduce a Makie extension — see PRD.md and SmoreBase's matching decision.
 - Run tests: `julia --project=. -e 'using Pkg; Pkg.test()'`
 
 ## Julia Environment Rules
