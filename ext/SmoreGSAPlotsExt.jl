@@ -7,27 +7,31 @@ using RecipesBase
 # ── SensitivityResult recipe ──────────────────────────────────────────────────
 
 """
-    plot(result::SensitivityResult)
+    plot(result::SensitivityResult; groupby = :output, show_ST = true)
 
-Grouped bar chart of global sensitivity indices: one cluster of bars per
-`groupby` category, one bar per remaining category within each cluster. When
-total-order indices are available (`EFAST`) and `show_ST` is `true` (default),
-each bar is split into a bottom S1 segment and a top ST−S1 segment (so the
-full bar height is ST), distinguished by fill opacity.
+Plots.jl recipe: draw the sensitivity indices of `result` as a grouped bar chart.
+
+Bars are drawn in clusters, one cluster per category of `groupby` and, within a cluster, one
+bar per category of the other kind. Each bar rises to the value of `sensitivity_S1`. When the
+result has total-order indices (`EFAST`) and `show_ST` is `true`, a lighter segment from S1
+up to ST is stacked on top, so the full height of the bar is ST.
 
 # Plot attributes
-- `groupby::Symbol = :output` — `:output` clusters bars by output variable
-  (one bar per CM parameter within each cluster), `:parameter` clusters by CM
-  parameter (one bar per output within each cluster)
-- `show_ST::Bool = true` — whether to stack the ST−S1 segment on top of S1
-  when ST is available
+- `groupby::Symbol = :output` — `:output` makes one cluster per output, with one bar per CM
+  parameter; `:parameter` makes one cluster per CM parameter, with one bar per output. Any
+  other value throws an `ArgumentError`.
+- `show_ST::Bool = true` — whether to stack the segment from S1 to ST. It has no effect on a
+  `Morris` result, which has no ST.
 
-# Example
+The recipe sets the series type, the tick labels, the axis labels and the legend position;
+other Plots.jl attributes (`title`, `size`, `ylims`, …) pass through.
+
+# Examples
 ```julia
 using Plots
-plot(sens_result)                      # grouped by output (default)
-plot(sens_result; groupby = :parameter)
-plot(sens_result; show_ST = false)     # S1 only, no stacking
+plot(result)                        # result from runSensitivity; clusters by output
+plot(result; groupby = :parameter)  # clusters by CM parameter
+plot(result; show_ST = false)       # S1 only
 ```
 """
 @recipe function f(r::SensitivityResult)
