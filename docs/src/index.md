@@ -16,8 +16,8 @@ Global sensitivity analysis of complex model (CM) output with respect to the CM 
     When one CM run takes minutes or hours, that many runs are out of reach. SmoreGSA.jl
     gets the outputs from the SM, which is cheap to evaluate. At a CM
     parameter point where the CM was never run, it interpolates the confidence interval
-    (CI) of each SM parameter from the surrounding CM parameter sets, draws SM parameter
-    vectors inside that CI box, and averages the SM output over them.
+    (CI) of each SM parameter from the surrounding CM parameter sets, draws the SM
+    parameters inside that CI box, and averages the SM output over the draws.
 
     The approach is the SMoRe GloS framework, described in
     [*An efficient and flexible framework for inferring global sensitivity of agent-based model parameters*](https://doi.org/10.1371/journal.pcbi.1013427).
