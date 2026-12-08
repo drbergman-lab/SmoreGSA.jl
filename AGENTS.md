@@ -175,7 +175,8 @@ Both registries must be installed for any of this to resolve: General and
 - Only the first condition is evaluated (`conditions[1]`).
 - Plots.jl and Makie.jl are not dependencies. RecipesBase.jl is a weak dependency. There is
   no Makie.jl extension, and one is not to be added: Makie.jl users build the bar chart
-  directly from `SensitivityResult` (see `docs/src/ext/plotting.md`).
+  directly from `SensitivityResult` (see `docs/src/ext/plotting.md`). See `PRD.md` and
+  SmoreBase.jl's matching decision.
 - No model-specific code here; worked examples belong to SmoreExamples.jl.
 
 ## Documentation conventions
