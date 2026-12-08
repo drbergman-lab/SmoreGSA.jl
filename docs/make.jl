@@ -4,7 +4,7 @@ using Documenter
 # Plots runs headless during the build (the plotting page draws real figures).
 ENV["GKSwstype"] = "100"
 
-include("journal.jl")   # regenerates docs/src/dev/journal.md, checks tier order
+include("tiercheck.jl")   # warns when tier blocks are out of order or unknown
 
 DocMeta.setdocmeta!(SmoreGSA, :DocTestSetup, :(using SmoreGSA); recursive=true)
 
@@ -31,7 +31,6 @@ makedocs(;
         "API reference" => "api.md",
         "Developers" => [
             "Architecture" => "dev/architecture.md",
-            "Journal" => "dev/journal.md",
         ],
     ],
     checkdocs=:exports,
