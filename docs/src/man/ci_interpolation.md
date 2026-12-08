@@ -45,30 +45,6 @@ One combination of CM parameter sets and interpolator works; the others throw an
     `RBFCIInterp` is a type that SmoreBase.jl defines for radial basis function
     interpolation on such designs; no interpolation is implemented for it.
 
-!!! tierjournal "2026-05-20 — Nearest-neighbour bounds were the design for the first version"
-    Decided for the first version: take the CI bounds of the closest CM parameter set
-    (Euclidean distance), with linear and RBF interpolation deferred. The same session
-    records the source files as implemented. Source: `progress.md`, session of 2026-05-20.
-
-!!! tierjournal "2026-05-21 — The first commit already interpolates linearly on a grid"
-    The first commit of the code (`06c2c3a`) contains `src/sensitivity/interp.jl` with
-    `LinearCIInterp` on a `GridCMSample`, an unimplemented `RBFCIInterp`, and no
-    nearest-neighbour code. Why it differs from the design recorded the day before is not
-    recorded.
-
-!!! tierjournal "2026-05-22 — The interpolator types moved to SmoreBase.jl"
-    `AbstractCIInterpolator`, `LinearCIInterp`, `RBFCIInterp`, the CM sample types and
-    `_buildBoundsInterpolant` were deleted here and are used from SmoreBase.jl, which shares
-    them with SmoreFit.jl. The direct dependency on Interpolations.jl went with them.
-    Source: commit `9ebc4f4` (version 0.1.2), pull request #2.
-
-!!! tierjournal "2026-12-07 — README and PRD still said nearest-neighbour"
-    Found during the documentation pass: the README listed nearest-neighbour interpolation
-    as done and linear interpolation as remaining, and `PRD.md` describes a
-    nearest-neighbour algorithm. The code has interpolated linearly since the first commit.
-    Checked by evaluating the interpolant halfway between two CM parameter sets: it returns
-    the mean of their bounds. The README was corrected; `PRD.md` was left as it is.
-
 ## Run with the interpolator named
 
 Pass `interpolator` to state the choice in the call.

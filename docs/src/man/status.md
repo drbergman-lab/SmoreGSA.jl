@@ -62,12 +62,3 @@ Each item below is absent from the package as it stands.
     [Architecture](../dev/architecture.md#Adding-a-sensitivity-method). `PRD.md` at the
     repository root lists the planned features under "Future"; its algorithm section
     still describes a nearest-neighbour lookup that the code does not contain.
-
-!!! tierjournal "2026-12-07 — Status checked against the code"
-    The README's Implementation Status listed "nearest-neighbor interpolation of CI bounds"
-    as completed and "richer CM parameter interpolation (linear, RBF)" as remaining. Linear
-    interpolation on a grid is what the code does; RBF and nearest-neighbour are absent. It
-    also described `SensitivityResult` as having `S1` and `ST`, which are functions
-    (`sensitivity_S1`, `sensitivity_ST`), not fields. Both were corrected in the README. The
-    rows of the two tables on the status page were checked against the code, by running the call wherever
-    there is one to run.

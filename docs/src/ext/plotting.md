@@ -100,17 +100,9 @@ savefig("sensitivity_s1_only.svg"); nothing # hide
     `fillrange` set to the S1 values and `fillalpha = 0.45`. The `bar_position` attribute of
     Plots.jl is not used.
 
-!!! tierjournal "2026-07-02 — Grouped and stacked bars, placed by hand; groupby, not group"
-    The recipe had drawn one series per output for S1 and one for ST, which Plots.jl
-    overlaid at the same position. Decided: clusters chosen by a `groupby` attribute, bars
-    offset within a cluster by hand, and the ST segment drawn with `fillrange` from S1.
-    Rejected: `bar_position := :stack`, which is listed among the attributes of Plots.jl
-    but is not read by the GR drawing code, so it did nothing. Rejected: the name `group`
-    for the attribute, which is a reserved keyword of Plots.jl for splitting series and
-    broke dispatch on `SensitivityResult` before the recipe ran. Both problems produced
-    valid recipe data that only looked wrong once rendered, so the change was checked by
-    rendering images, not only by counting series. Sources: `progress.md`, session of
-    2026-07-02; pull request #9.
+    The attribute is `groupby`, not `group`: `group` is a reserved keyword of Plots.jl, on
+    which RecipesPipeline.jl splits series before the recipe for `SensitivityResult` is
+    dispatched to, so a recipe attribute of that name breaks the recipe.
 
 ## A Morris result
 
@@ -153,11 +145,3 @@ parameters = result.cm_parameter_names
 outputs    = result.output_labels
 (S1 = S1, ST = ST, parameters = parameters, outputs = outputs)
 ```
-
-!!! tierjournal "2026-06-24 — No Makie.jl extension"
-    The package had a Makie.jl extension with one method, `Makie.plot(r::SensitivityResult)`,
-    which built the figure, the axis and a legend at a fixed position. Decided: remove it,
-    following the same decision in SmoreBase.jl. The figure could not be customised without
-    reaching into its contents, and the method added nothing over building the chart from
-    the accessors. Recorded as not to be revisited. Sources: `progress.md`, session of
-    2026-06-24; commit `482466c` of 2026-07-01, pull request #6.

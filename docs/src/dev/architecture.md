@@ -21,32 +21,13 @@ Seven source files, one extension, one test file.
 | `src/sensitivity/results.jl` | `SensitivityResult`, `sensitivity_S1`, `sensitivity_ST`, `_n_outputs` |
 | `ext/SmoreGSAPlotsExt.jl` | The plot recipe for `SensitivityResult`; loaded when RecipesBase.jl is |
 | `test/runtests.jl` | The whole test suite |
-| `docs/make.jl`, `docs/journal.jl` | The site build; `journal.jl` regenerates `docs/src/dev/journal.md` |
+| `docs/make.jl`, `docs/tiercheck.jl` | The site build; `tiercheck.jl` checks the order of the tier blocks |
 
 !!! tierdev
     The package has no state and no types of its own for CM parameter sets, priors, SMs or
     profiles: all of those are SmoreBase.jl's. The CM never appears in the code. What the package adds is one function of the CM parameters, built
     from an SM and its profiles, and the plumbing to hand that function to
     GlobalSensitivity.jl.
-
-!!! tierjournal "2026-07-02 — “cohort” became “CM param_set” in comments and documents"
-    SmoreBase.jl renamed `param_set` to `cm_param_set` throughout its API. No code here
-    called the renamed functions, but comments and documents said "cohort" for the same
-    thing; they were changed to match, and the local variable `n_cohorts` in `sampling.jl`
-    became `n_cm_param_sets`. Source: `progress.md`, session of 2026-07-02.
-
-!!! tierjournal "2026-11-12 — progress.md removed"
-    `progress.md`, the session journal at the repository root, was deleted along with the
-    workflow steps in `CLAUDE.md` that kept it up to date. The one fact recorded only there
-    was kept as a comment beside the plot recipe (why the attribute is `groupby`). Source:
-    pull request #15.
-
-!!! tierjournal "2026-12-07 — Documentation pass"
-    The site was reorganised into tiered pages with this journal, every example was made to
-    run in the build, and the README was corrected against the code (interpolation method,
-    the Quick Start, the status list). The dated entries of the deleted `progress.md` were
-    read back from the git history (`git show 0ccaf19^:progress.md`); most of the 2026-05 to
-    2026-07 entries in this journal come from them, the others from commits and pull requests.
 
 ## The flow of one call
 
@@ -83,14 +64,8 @@ What the rest of the code, the plot recipe and the other packages of the Smore.j
 - **`sensitivity_ST` returns `nothing` when the method has no total-order index.** The recipe tests `ST !== nothing` to decide whether to stack.
 - **The grid check happens before the analysis.** `_validatePriorVsGrid` runs once in `_buildCMCallable`, so `get_bounds` is never asked for a point outside the grid and needs no check of its own.
 - **Four SmoreBase.jl functions used here are internal there:** `_buildBoundsInterpolant`, `_evaluate`, `_times`, `_conditions`. A change to any of them in SmoreBase.jl breaks this package. The `[compat]` entry `SmoreBase = "0.5"` in `Project.toml` guards only against a new minor version; a 0.5.x patch release can still change these functions, and the test suite is what catches it.
-- **Plots.jl is not a dependency.** RecipesBase.jl is a weak dependency and the recipe lives in the extension. There is no Makie.jl extension and one is not to be added (see the journal entry on [Plotting](../ext/plotting.md)).
+- **Plots.jl is not a dependency.** RecipesBase.jl is a weak dependency and the recipe lives in the extension. There is no Makie.jl extension and one is not to be added; [Plotting](../ext/plotting.md#Without-Plots.jl) shows how to build the chart from the accessors.
 - **No model-specific code.** Worked examples belong to SmoreExamples.jl.
-
-!!! tierjournal "2026-10-29 — SmoreBase.jl 0.5 is required"
-    SmoreBase.jl 0.5.0 replaced `AnalyticalSurrogateModel` and `CustomSolverSurrogateModel`
-    with `CustomSurrogateModel`, which the tests here already used. Under the earlier bound
-    the CI resolved SmoreBase.jl 0.4.3 and failed. The bound moved to 0.5 and this package to
-    0.5.0, since it no longer works with SmoreBase.jl 0.4. Source: pull request #12.
 
 ## Tests
 
@@ -113,11 +88,6 @@ julia --project=. -e 'using Pkg; Pkg.test()'
     "nearest-neighbor exact match" tests no nearest-neighbour code: it checks that a Morris
     run on the grid returns finite values.
 
-!!! tierjournal "2026-11-19 — Test fixtures pass the profile settings"
-    SmoreBase.jl 0.5.2 removed the three-argument `ProfileLikelihoodResult` constructor that
-    two fixtures used. They now pass `ProfileLikelihood(n_points = 20)` as the fourth
-    argument, matching their 20-point profiles. Test-only change. Source: pull request #16.
-
 ## Documentation
 
 Build the site, and run the doctests, from the repository root.
@@ -128,19 +98,17 @@ julia --project=docs docs/make.jl
 ```
 
 !!! tierdev
-    `docs/make.jl` includes `docs/journal.jl` first, which collects every
-    `!!! tierjournal "YYYY-MM-DD — Title"` block under `docs/src` into
-    `docs/src/dev/journal.md` and warns when the tier blocks of a section are out of order.
-    The generated file is committed. The doctests are the `jldoctest` blocks in the
+    `docs/make.jl` includes `docs/tiercheck.jl` first, which warns when the tier blocks of a
+    section under `docs/src` are out of order or use an unknown tier name. The doctests are the `jldoctest` blocks in the
     docstrings of `src/`; they run as part of the build, and on their own in the `docs` job
     of `.github/workflows/CI.yml`. The pages' `@example` blocks run in the build too, so the
     docs environment (`docs/Project.toml`) lists SmoreBase, Distributions, Plots and Random
     next to Documenter.
 
     `docs/src/assets/tiers.css` and `docs/src/assets/tiers.js` implement the depth selector
-    and are shared with the sites of the other Smore.jl packages. Only `architecture.md` and `journal.md`
-    belong under `docs/src/dev/`: the selector hides those two from the sidebar below the
-    Dev and Journal depths by matching their paths.
+    and are shared with the sites of the other Smore.jl packages. Only `architecture.md` belongs
+    under `docs/src/dev/`: the selector hides it from the sidebar below the Dev depth by
+    matching its path.
 
 ## Adding a sensitivity method
 
@@ -186,9 +154,3 @@ SmoreGSA.sensitivity_ST(r::SensitivityResult{<:GS.SobolResult}) = r.gsa_result.S
     keyword; a method whose settings all live on the GlobalSensitivity.jl type, like
     `Morris`, needs no type. `runSensitivity` itself accepts any
     `GlobalSensitivity.GSAMethod` and needs no change.
-
-!!! tierjournal "2026-07-02 — _runSensitivity takes the method first"
-    The internal function was `_runSensitivity(f, n_cm, method)`, with the argument it
-    dispatches on last. It became `_runSensitivity(method, f, n_cm)`, matching the order
-    SmoreBase.jl had just given `quantifyUncertainty`. Source: `progress.md`, session of
-    2026-07-02.

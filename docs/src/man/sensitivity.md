@@ -128,15 +128,6 @@ cm_prior_normal = ParameterPrior(
     `length(cm_prior.distributions)` and is not compared with the number of columns of
     `cm_sample.params`.
 
-!!! tierjournal "2026-05-20 — The CM prior is applied inside the function, by quantile"
-    Decided: GlobalSensitivity.jl is always given the unit cube `[0, 1]` per CM parameter,
-    and the function it calls turns each coordinate into a CM parameter value with
-    `quantile(cm_prior.distributions[i], u[i])`. This handles a CM prior that is not uniform
-    in the same way for EFAST and Morris. A consequence recorded the same day:
-    `_runSensitivity` takes the number of CM parameters, not bounds, since the bounds are
-    always the unit cube. Source: `progress.md`, session of 2026-05-20 (file removed from
-    the repository on 2026-11-12).
-
 ## Run EFAST
 
 Get first-order and total-order indices with [`EFAST`](@ref).
@@ -165,27 +156,6 @@ result = runSensitivity(EFAST(n_samples = 200), problem, uq, cm_sample, cm_prior
     `GlobalSensitivity.gsa(f, GlobalSensitivity.eFAST(num_harmonics = ...), unit_bounds; samples = n_samples)`.
     The function `f` returns a vector, so GlobalSensitivity.jl treats the problem as
     multi-output and returns matrices even for one output.
-
-!!! tierjournal "2026-05-19 — GlobalSensitivity.jl instead of native EFAST and Morris"
-    Decided: wrap GlobalSensitivity.jl. The SM can be called from Julia (the CM cannot), so
-    the library's function-based interface fits, and the FFT-based index computation of
-    EFAST is not reimplemented. Source: `progress.md`, session of 2026-05-19.
-
-!!! tierjournal "2026-05-20 — Sensitivity of CM output to CM parameters, not to SM parameters"
-    The first plan varied the SM parameters directly. Decided instead: the SM is a stand-in
-    for the CM, and the analysis varies the CM parameters; at each CM parameter point the
-    SM parameter box is looked up, sampled, and the SM output averaged. This mirrors
-    `sampleFromSMProfiles.m` of the MATLAB SMoReParS code. Source: `progress.md`, session of
-    2026-05-20.
-
-!!! tierjournal "2026-07-02 — The method is the first argument"
-    `runSensitivity` and the internal `_runSensitivity` both take `method` first. Reason:
-    it is the argument the call dispatches on, and SmoreBase.jl's
-    `quantifyUncertainty(method, problem, ...)` had just adopted the same order. The
-    internal function was reordered first and the public one left alone; that was revisited
-    the same day because the argument for the order applied to the public function at
-    least as much. Sources: `progress.md`, two sessions of 2026-07-02; pull requests #7
-    and #8.
 
 ## Run Morris
 
@@ -256,11 +226,6 @@ result.cm_parameter_names, result.output_labels
 ```@example gsa
 sensitivity_ST(result_morris) === nothing
 ```
-
-!!! tierjournal "2026-05-20 — No total-order index for Morris"
-    Decided: no total-order index for Morris, since the method does not compute one; ST is
-    `nothing` (recorded then as a field of `SensitivityResult`). Source: `progress.md`,
-    session of 2026-05-20.
 
 ## Choose the outputs
 
@@ -345,10 +310,6 @@ sensitivity_S1(a) == sensitivity_S1(b)
     one. `rng` reaches only `SmoreBase.sampleSMParametersInBounds`, which uses it for the
     random shift of its Sobol points.
 
-!!! tierjournal "2026-06-23 — SM parameter draws go through SmoreBase.jl's public sampler"
-    The box is sampled with `sampleSMParametersInBounds`, exported by SmoreBase.jl, in place
-    of the internal `SmoreBase._sampleSMParams`. Source: commit `4f136ee` (version 0.2.0).
-
 ## Pass the SM instead of the problem
 
 Call `runSensitivity` with the SM itself when the problem is not at hand.
@@ -369,13 +330,3 @@ Random.seed!(1)
 result_sm = runSensitivity(EFAST(n_samples = 200), sm, uq, cm_sample.params, cm_prior; times = t)
 sensitivity_S1(result_sm) == sensitivity_S1(result)
 ```
-
-!!! tierjournal "2026-05-22 — A form of runSensitivity that takes the problem"
-    Decided: add a method that takes an `SMFitProblem` and forwards to the method that
-    takes the SM, which stays the implementation. Reasons: SmoreBase.jl had introduced
-    `SMFitProblem` as the one object passed through fitting and profiling, and
-    `runSensitivity` was the last call that still wanted the SM, the times and the
-    conditions separately; keeping the SM form leaves a way in for someone who has an SM and
-    saved results but not the problem. When the data have no time axis the method throws
-    at once, instead of passing `nothing` on to fail obscurely further in. Source:
-    `progress.md`, session of 2026-05-22; commit `8dfaa77`.
