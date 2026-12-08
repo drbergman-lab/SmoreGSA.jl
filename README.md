@@ -98,12 +98,12 @@ plot(result)
 - [x] `runSensitivity` — EFAST and Morris sensitivity of CM outputs to CM parameters, using SM as fast CM proxy (via `GlobalSensitivity.jl`); accepts `SMFitProblem` directly (derives `sm`, `times`, `conditions` from it)
 - [x] `EFAST` (defined here) and `Morris` (`GlobalSensitivity.Morris`, re-exported) — GSA method types
 - [x] `SensitivityResult` — result type with fields `method`, `cm_parameter_names`, `output_labels`, `gsa_result`; indices read with `sensitivity_S1` and `sensitivity_ST` (`nothing` for Morris)
-- [x] Linear (n-linear) interpolation of CI bounds between CM param_sets on a regular grid (`GridCMSample` with `LinearCIInterp`, both from SmoreBase.jl)
+- [x] Linear (n-linear) interpolation of CI bounds between CM parameter sets on a regular grid (`GridCMSample` with `LinearCIInterp`, both from SmoreBase.jl)
 - [x] ICDF transform inside the callable; unit bounds passed to `GlobalSensitivity.gsa`
-- [x] Plots extension (`SmoreGSAPlotsExt`) — `plot(sens_result)` grouped, stacked bar chart (`groupby = :output` default or `:parameter`; S1 stacked with ST−S1 when available); activated by loading `RecipesBase`
+- [x] Plots.jl extension (`SmoreGSAPlotsExt`) — `plot(sens_result)` grouped, stacked bar chart (`groupby = :output` default or `:parameter`; S1 stacked with ST−S1 when available); activated by loading `RecipesBase`
 
 ### Remaining
 
 - [ ] Lift SM sensitivity to CM parameter space
-- [ ] CI-bound interpolation for CM param_sets that are not on a grid (`ScatteredCMSample` and `RBFCIInterp` exist in SmoreBase.jl, but no interpolation is implemented for them; `runSensitivity` throws an error)
-- [ ] Multi-condition averaging (`runSensitivity` v1 uses first condition only)
+- [ ] CI-bound interpolation for CM parameter sets that are not on a grid (`ScatteredCMSample` and `RBFCIInterp` exist in SmoreBase.jl, but no interpolation is implemented for them; `runSensitivity` throws an error)
+- [ ] Multi-condition averaging (`runSensitivity` uses the first condition only)
