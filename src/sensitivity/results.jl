@@ -16,7 +16,22 @@ draws the indices as a bar chart.
 - `gsa_result::R` — the result object of GlobalSensitivity.jl, kept whole. For `Morris` it
   also holds `means`, `variances` and `elementary_effects`, which have no accessor here.
 
-The example under [`runSensitivity`](@ref) builds a `SensitivityResult` and reads it.
+The example under [`runSensitivity`](@ref) builds a `SensitivityResult` from a real analysis.
+
+# Examples
+
+`runSensitivity` builds the result; it is built by hand here, from a GlobalSensitivity.jl
+result with made-up indices, only to show the layout.
+
+```jldoctest
+julia> import SmoreGSA.GlobalSensitivity as GS
+
+julia> r = SensitivityResult(EFAST(n_samples = 200), ["cm_r", "cm_K"], ["output_1"],
+                             GS.eFASTResult([0.1 0.8], [0.2 0.9]));
+
+julia> r.cm_parameter_names, r.output_labels
+(["cm_r", "cm_K"], ["output_1"])
+```
 
 !!! tierdev
     `R` is the type of the GlobalSensitivity.jl result (`GlobalSensitivity.eFASTResult` or
@@ -50,6 +65,22 @@ The example under [`runSensitivity`](@ref) calls `sensitivity_S1` on a result of
     probability, from 0 to 1, not on its own scale. µ* is therefore the mean absolute change
     in the output per unit of that scale, and the values of CM parameters with very different
     ranges can be compared directly.
+
+# Examples
+
+A result built by hand from made-up indices (one output, two CM parameters);
+`runSensitivity` builds it in practice.
+
+```jldoctest
+julia> import SmoreGSA.GlobalSensitivity as GS
+
+julia> r = SensitivityResult(EFAST(n_samples = 200), ["cm_r", "cm_K"], ["output_1"],
+                             GS.eFASTResult([0.1 0.8], [0.2 0.9]));
+
+julia> sensitivity_S1(r)
+1×2 Matrix{Float64}:
+ 0.1  0.8
+```
 """
 sensitivity_S1(r::SensitivityResult{<:GlobalSensitivity.eFASTResult})  = r.gsa_result.S1
 sensitivity_S1(r::SensitivityResult{<:GlobalSensitivity.MorrisResult}) = r.gsa_result.means_star
@@ -67,6 +98,28 @@ them.
 - `Morris`: `nothing`.
 
 The example under [`runSensitivity`](@ref) calls `sensitivity_ST` on a result of each method.
+
+# Examples
+
+Results built by hand from made-up indices (one output, two CM parameters);
+`runSensitivity` builds them in practice.
+
+```jldoctest
+julia> import SmoreGSA.GlobalSensitivity as GS
+
+julia> r = SensitivityResult(EFAST(n_samples = 200), ["cm_r", "cm_K"], ["output_1"],
+                             GS.eFASTResult([0.1 0.8], [0.2 0.9]));
+
+julia> sensitivity_ST(r)
+1×2 Matrix{Float64}:
+ 0.2  0.9
+
+julia> m = SensitivityResult(Morris(), ["cm_r", "cm_K"], ["output_1"],
+                             GS.MorrisResult([0.5 2.0], [0.5 2.0], [0.1 0.3], nothing));
+
+julia> sensitivity_ST(m) === nothing
+true
+```
 """
 sensitivity_ST(r::SensitivityResult{<:GlobalSensitivity.eFASTResult})  = r.gsa_result.ST
 sensitivity_ST(r::SensitivityResult{<:GlobalSensitivity.MorrisResult}) = nothing

@@ -6,6 +6,8 @@ It gives a first-order and a total-order sensitivity index for every CM paramete
 
 # Keyword arguments
 - `n_samples::Int` — number of CM parameter points per CM parameter (required, no default).
+  A CM parameter point is a point of CM parameter values where the method asks for the
+  output; in general it is not one of the CM parameter sets the CM was run at.
   One analysis asks for the output at `n_samples × n_cm_params` CM parameter points. With two
   or more CM parameters, `n_samples` must be at least `4 * num_harmonics^2 + 1`, which is 65
   for the default `num_harmonics`.
