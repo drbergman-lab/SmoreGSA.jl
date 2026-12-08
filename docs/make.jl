@@ -1,10 +1,9 @@
 using SmoreGSA
 using Documenter
+using DocumenterTiers
 
 # Plots runs headless during the build (the plotting page draws real figures).
 ENV["GKSwstype"] = "100"
-
-include("tiercheck.jl")   # warns when tier blocks are out of order or unknown
 
 DocMeta.setdocmeta!(SmoreGSA, :DocTestSetup, :(using SmoreGSA); recursive=true)
 
@@ -16,7 +15,7 @@ makedocs(;
     format=Documenter.HTML(;
         canonical="https://drbergman-lab.github.io/SmoreGSA.jl",
         edit_link="main",
-        assets=["assets/tiers.css", "assets/tiers.js"],
+        assets=tierAssets(@__DIR__),   # also checks the tier blocks of every page
     ),
     pages=[
         "Home" => "index.md",
