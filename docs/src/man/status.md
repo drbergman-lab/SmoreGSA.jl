@@ -4,25 +4,12 @@ CurrentModule = SmoreGSA
 
 # Status and limitations
 
-What SmoreGSA.jl does today, and what it does not do yet.
+What SmoreGSA.jl does not do yet, and what happens in each case.
 
 !!! tierbrief
     Sensitivity of complex model (CM) output to CM parameters works for EFAST and Morris on
-    a grid of CM parameter sets. The list under "Not implemented" is what to check before
-    planning a study around the package.
-
-## Implemented
-
-| Feature | Where |
-|---|---|
-| Sensitivity of complex model (CM) output to CM parameters, through the surrogate model (SM) | [`runSensitivity`](@ref) |
-| EFAST: first-order and total-order indices | [`EFAST`](@ref) |
-| Morris: mean absolute elementary effects | `Morris`, see [Run Morris](sensitivity.md#Run-Morris) |
-| Problem or SM as input; CM parameter sets as a `GridCMSample` or a matrix | [Pass the SM instead of the problem](sensitivity.md#Pass-the-SM-instead-of-the-problem) |
-| CM priors that are not uniform | [The CM prior](sensitivity.md#The-CM-prior) |
-| Several outputs from one analysis | [Choose the outputs](sensitivity.md#Choose-the-outputs) |
-| Linear interpolation of confidence interval (CI) bounds on a grid of CM parameter sets | [CI interpolation](ci_interpolation.md) |
-| Bar chart of a result with Plots.jl | [Plotting](../ext/plotting.md) |
+    a grid of CM parameter sets. The list below is what to check before planning a study
+    around the package.
 
 ## Not implemented
 
