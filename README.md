@@ -89,20 +89,9 @@ plot(result)
 
 ---
 
-## Implementation Status
+## Roadmap
 
-> For Claude Code sessions: this section is the authoritative record of what has been built. Update it as features are completed. See [PRD.md](PRD.md) for behavioral specifications. The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says the same for users, with what happens in each unimplemented case.
-
-### Completed
-
-- [x] `runSensitivity` — EFAST and Morris sensitivity of CM outputs to CM parameters, using SM as fast CM proxy (via `GlobalSensitivity.jl`); accepts `SMFitProblem` directly (derives `sm`, `times`, `conditions` from it)
-- [x] `EFAST` (defined here) and `Morris` (`GlobalSensitivity.Morris`, re-exported) — GSA method types
-- [x] `SensitivityResult` — result type with fields `method`, `cm_parameter_names`, `output_labels`, `gsa_result`; indices read with `sensitivity_S1` and `sensitivity_ST` (`nothing` for Morris)
-- [x] Linear (n-linear) interpolation of CI bounds between CM parameter sets on a regular grid (`GridCMSample` with `LinearCIInterp`, both from SmoreBase.jl)
-- [x] ICDF transform inside the callable; unit bounds passed to `GlobalSensitivity.gsa`
-- [x] Plots.jl extension (`SmoreGSAPlotsExt`) — `plot(sens_result)` grouped, stacked bar chart (`groupby = :output` default or `:parameter`; S1 stacked with ST−S1 when available); activated by loading `RecipesBase`
-
-### Remaining
+The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what happens in each case below.
 
 - [ ] Lift SM sensitivity to CM parameter space
 - [ ] CI-bound interpolation for CM parameter sets that are not on a grid (`ScatteredCMSample` and `RBFCIInterp` exist in SmoreBase.jl, but no interpolation is implemented for them; `runSensitivity` throws an error)
