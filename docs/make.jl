@@ -38,4 +38,5 @@ makedocs(;
 deploydocs(;
     repo="github.com/drbergman-lab/SmoreGSA.jl",
     devbranch="main",
+    push_preview=true,   # a pull request from a branch of this repository gets a preview site
 )
