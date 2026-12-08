@@ -21,7 +21,7 @@ Seven source files, one extension, one test file.
 | `src/sensitivity/results.jl` | `SensitivityResult`, `sensitivity_S1`, `sensitivity_ST`, `_n_outputs` |
 | `ext/SmoreGSAPlotsExt.jl` | The plot recipe for `SensitivityResult`; loaded when RecipesBase.jl is |
 | `test/runtests.jl` | The whole test suite |
-| `docs/make.jl`, `docs/tiercheck.jl` | The site build; `tiercheck.jl` checks the order and names of the tier blocks |
+| `docs/make.jl` | The site build; `tierAssets(@__DIR__)` from DocumenterTiers.jl supplies the depth selector and checks the order and names of the tier blocks |
 
 !!! tierdev
     The package has no state and no types of its own for CM parameter sets, priors, SMs or
@@ -98,17 +98,24 @@ julia --project=docs docs/make.jl
 ```
 
 !!! tierdev
-    `docs/make.jl` includes `docs/tiercheck.jl` first, which warns when the tier blocks of a
-    section under `docs/src` are out of order or use an unknown tier name. The doctests are
+    The depth selector comes from
+    [DocumenterTiers.jl](https://github.com/drbergman-lab/DocumenterTiers.jl), a dependency of
+    the docs environment (`docs/Project.toml`). `docs/make.jl` passes `tierAssets(@__DIR__)`
+    as the site's assets: when the docs are built it writes `docs/src/assets/tiers.css` and
+    `docs/src/assets/tiers.js` (both git-ignored), returns them as the assets, and checks the
+    tier blocks of every page under `docs/src`, warning when the blocks of a section are out
+    of order (brief, full, dev) or use an unknown tier name. The doctests are
     the `jldoctest` blocks in the docstrings of `src/`; they run as part of the build, and on their own in the `docs` job
     of `.github/workflows/CI.yml`. The pages' `@example` blocks run in the build too, so the
     docs environment (`docs/Project.toml`) lists SmoreBase, Distributions, Plots and Random
     next to Documenter.
 
-    `docs/src/assets/tiers.css` and `docs/src/assets/tiers.js` implement the depth selector
-    and are shared with the sites of the other Smore.jl packages. Only `architecture.md` belongs
-    under `docs/src/dev/`: the selector hides it from the sidebar below the Dev depth by
-    matching its path.
+    The architecture page is hidden from the sidebar below the Dev depth by the default
+    `gates` keyword of `tierAssets`, `"dev/architecture" => :dev`, which hides every sidebar
+    link whose URL contains `/dev/architecture`. A further Dev-only page needs its own
+    `page => :dev` entry in `gates`; without one it shows at every depth. Do not add copies of
+    the selector's files to this repository; a change to the selector is made in
+    DocumenterTiers.jl.
 
 ## Adding a sensitivity method
 

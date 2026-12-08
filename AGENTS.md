@@ -82,11 +82,21 @@ Both registries must be installed for any of this to resolve: General and
   then `!!! tierdev`, always in that order within a section. No code block inside a tier
   block. The depth selector offers Code / Brief / Full / Dev.
 - Tier blocks describe the package as it is now: no dates, decisions or history.
-- `docs/tiercheck.jl`, included by `docs/make.jl`, warns when tier blocks are out of order
-  or use an unknown tier name; treat its warnings as errors.
-- `docs/src/assets/tiers.css`, `docs/src/assets/tiers.js` and `docs/tiercheck.jl` are shared
-  with the sites of the other Smore.jl packages; do not edit them here alone.
-- Only `architecture.md` goes under `docs/src/dev/`.
+- The depth selector comes from DocumenterTiers.jl
+  (`https://github.com/drbergman-lab/DocumenterTiers.jl`), a dependency of the docs
+  environment (`docs/Project.toml`). `docs/make.jl` passes `tierAssets(@__DIR__)` as the
+  site's assets: when the docs are built it writes `docs/src/assets/tiers.css` and
+  `docs/src/assets/tiers.js` (both git-ignored), returns them as the assets, and checks the
+  tier blocks of every page, warning when blocks are out of order (brief, full, dev) or use
+  an unknown tier name. Treat its warnings as errors.
+- Do not add copies of the selector's files to this repository; a change to the selector is
+  made in DocumenterTiers.jl.
+- The architecture page is hidden from the sidebar below Dev depth by the default `gates`
+  keyword of `tierAssets` (`"dev/architecture" => :dev`), which hides every sidebar link whose
+  URL contains `/dev/architecture`. A further Dev-only page needs its own `page => :dev`
+  entry in `gates`; without one it shows at every depth. Gate pages, not the `dev`
+  directory: the development version of the site is deployed under `<root>/dev/`, so a gate
+  `"dev" => :dev` would match every link of that version.
 - Every code example runs: `jldoctest` in docstrings, `@example` on pages. The docs
   environment therefore needs SmoreBase, Distributions, Plots and Random. Two fenced
   `julia` blocks are the exception and are not run by the build or the doctests: the Sobol
