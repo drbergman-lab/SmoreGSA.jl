@@ -112,10 +112,11 @@ julia --project=docs docs/make.jl
 
     The architecture page is hidden from the sidebar below the Dev depth by the default
     `gates` keyword of `tierAssets`, `"dev/architecture" => :dev`, which hides every sidebar
-    link whose URL contains `/dev/architecture`. A further Dev-only page needs its own
-    `page => :dev` entry in `gates`; without one it shows at every depth. Do not add copies of
-    the selector's files to this repository; a change to the selector is made in
-    DocumenterTiers.jl.
+    link whose URL path contains `/dev/architecture`, except the link to the page being read.
+    A further Dev-only page needs its own `page => :dev` entry in `gates`; without one it
+    shows at every depth. Passing `gates` replaces the default, so the list keeps
+    `"dev/architecture" => :dev` next to the new entry. Do not add copies of the selector's
+    files to this repository; a change to the selector is made in DocumenterTiers.jl.
 
 ## Adding a sensitivity method
 

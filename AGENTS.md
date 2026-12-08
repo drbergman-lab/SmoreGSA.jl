@@ -93,8 +93,10 @@ Both registries must be installed for any of this to resolve: General and
   made in DocumenterTiers.jl.
 - The architecture page is hidden from the sidebar below Dev depth by the default `gates`
   keyword of `tierAssets` (`"dev/architecture" => :dev`), which hides every sidebar link whose
-  URL contains `/dev/architecture`. A further Dev-only page needs its own `page => :dev`
-  entry in `gates`; without one it shows at every depth. Gate pages, not the `dev`
+  URL path contains `/dev/architecture`, except the link to the page being read. A further
+  Dev-only page needs its own `page => :dev` entry in `gates`; without one it shows at every
+  depth. Passing `gates` replaces the default, so the list keeps
+  `"dev/architecture" => :dev` next to the new entry. Gate pages, not the `dev`
   directory: the development version of the site is deployed under `<root>/dev/`, so a gate
   `"dev" => :dev` would match every link of that version.
 - Every code example runs: `jldoctest` in docstrings, `@example` on pages. The docs
