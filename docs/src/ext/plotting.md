@@ -100,9 +100,9 @@ savefig("sensitivity_s1_only.svg"); nothing # hide
     `fillrange` set to the S1 values and `fillalpha = 0.45`. The `bar_position` attribute of
     Plots.jl is not used.
 
-    The attribute is `groupby`, not `group`: `group` is a reserved keyword of Plots.jl, on
-    which RecipesPipeline.jl splits series before the recipe for `SensitivityResult` is
-    dispatched to, so a recipe attribute of that name breaks the recipe.
+    The attribute is `groupby`, not `group`. Plots.jl reserves `group` for splitting series:
+    RecipesPipeline.jl acts on it before any user recipe is dispatched, so
+    `plot(result; group = :parameter)` throws before the recipe for `SensitivityResult` runs.
 
 ## A Morris result
 
