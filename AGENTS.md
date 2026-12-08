@@ -1,9 +1,110 @@
 # AGENTS.md — SmoreGSA.jl
 
-Operational notes for coding agents: what the package is, the commands that work, what must
-not break, and what looks wrong but is deliberate. The workflow rules (design brief, branch
-names, when to commit, definition of done, naming conventions) are in [CLAUDE.md](CLAUDE.md)
-and are not repeated here. The behavioural specification is [PRD.md](PRD.md).
+Notes for coding agents: the working rules, what the package is, the commands that work, what
+must not break, and what looks wrong but is deliberate.
+
+## Read first
+
+- [README.md](README.md) — project overview and **Implementation Status** (what is built,
+  what remains).
+- [PRD.md](PRD.md) — behavioural specification for every feature: acceptance criteria and
+  edge cases.
+
+Start any feature session by reading the relevant PRD entry and the Implementation Status
+section of `README.md`.
+
+## Working rules
+
+### Scope
+
+All SmoreGSA feature work belongs here. For work on:
+- Core types, SM fitting, UQ → `SmoreBase.jl`
+- CM posterior inference → `SmoreFit.jl`
+- Worked examples → `SmoreExamples.jl`
+
+### Worktree sessions
+
+When the agent's session runs inside a git worktree (primary working directory ends with
+`.claude/worktrees/<name>`), **all file reads and writes must use paths rooted at the
+worktree, not the main repo root.** The main repo may appear as an "Additional working
+directory" in the environment block — ignore it for file edits.
+
+### Git
+
+Branching rules:
+- Never modify `main` directly.
+- Default base branch is `main` unless specified otherwise.
+- Branch names: `feature/<short-desc>`.
+- After merging, delete the feature branch.
+
+**Never stage or commit without explicit instruction.**
+The human reviews diffs and stages files themselves. Do not run `git add`, `git stage`, or
+`git commit` unless the human explicitly asks you to. You may run read-only git commands
+(`git status`, `git diff`, `git log`, `git branch`) freely.
+
+### Required workflow for any change
+
+1. Generate a **design brief** in the assistant response **before any code changes**.
+2. Wait for human approval.
+   1. Update PRD.md to include new feature or changes.
+3. Create the feature branch: `git checkout -b feature/<desc>`.
+4. Implement in the feature branch only.
+5. Update [README.md](README.md) Implementation Status when a feature is complete.
+6. Trim PRD.md to reflect final implementation before merging.
+7. Tell the human the branch is ready; they will review, stage, and commit.
+
+**Design brief template:**
+```
+# Design Brief: [Feature/Refactor Name]
+
+## Motivation
+[1-2 sentences: why is this change needed?]
+
+## Scope
+- **Files affected:** `src/...`
+- **New files:** (if applicable)
+- **Breaking changes:** Yes/No
+
+## Proposed Architecture
+[2-3 paragraphs or diagram]
+
+## Testing Strategy
+- Unit tests for: [list]
+- Integration tests: [if applicable]
+
+## Estimated Effort
+- Lines of code: ~[estimate]
+- Risk level: Low / Medium / High
+```
+
+### Definition of done
+
+A feature is complete when **all** of the following are true:
+
+1. **Tests pass:** `julia --project=. -e 'using Pkg; Pkg.test()'` runs green.
+2. **Docstrings written:** Every exported function has a docstring with description,
+   arguments, return value, and at least one example.
+3. **README updated:** Implementation Status marks the feature complete.
+4. **PRD reflects reality:** If implementation deviated, update the PRD entry.
+5. **No regressions:** Full test suite has no new failures.
+
+### Naming conventions
+
+- **Functions:** `camelCase` (e.g., `runSensitivity`)
+  - `camelCase` distinguishes function calls from variable/field names, consistent with
+    ModelManager.jl
+- **Internal helpers:** `_camelCase` prefix (e.g., `_runSensitivity`, `_buildCMCallable`)
+- **Types / Structs:** `PascalCase` (e.g., `SensitivityResult`, `EFAST`, `Morris`)
+- **Constants / module-level refs:** `snake_case` for internal refs; `SCREAMING_SNAKE_CASE`
+  for env vars
+- **Files:** `snake_case.jl` (e.g., `sensitivity.jl`, `sampling.jl`)
+- **Exported vs internal:** public API exported from `src/SmoreGSA.jl`; internal helpers
+  prefixed `_`
+
+### Julia environment
+
+- Always run Julia with `--project=.`
+- Do not edit `Manifest.toml` or add/bump dependencies without explicit approval.
 
 ## What the package does
 
@@ -27,13 +128,13 @@ Exports (`src/SmoreGSA.jl`): `runSensitivity`, `EFAST`, `SensitivityResult`,
 | `src/sensitivity/methods.jl` | `EFAST` |
 | `src/sensitivity/efast.jl`, `src/sensitivity/morris.jl` | `_runSensitivity` for each method |
 | `src/sensitivity/results.jl` | `SensitivityResult`, `sensitivity_S1`, `sensitivity_ST`, `_n_outputs` |
-| `ext/SmoreGSAPlotsExt.jl` | plot recipe, loaded with RecipesBase.jl |
+| `ext/SmoreGSAPlotsExt.jl` | plot recipe; activated by loading RecipesBase.jl (or any Plots.jl backend) |
 | `test/runtests.jl` | all tests |
 | `docs/` | Documenter site; `docs/src/dev/architecture.md` has the call flow and the invariants in full |
+| `Project.toml` | dependencies, the RecipesBase.jl weak dependency and extension, compat bounds |
 
-The "Repository Structure" tree in `CLAUDE.md` lists `cm_sample.jl` and `interp.jl`, which
-no longer exist (their contents are in SmoreBase.jl), and an `AbstractGSAMethod` type that
-does not exist (methods subtype `GlobalSensitivity.GSAMethod`). The table above is current.
+When adding a new source file, add its `include(...)` and update `export` in
+`src/SmoreGSA.jl`.
 
 ## Commands
 
@@ -73,7 +174,8 @@ Both registries must be installed for any of this to resolve: General and
   before the analysis.
 - Only the first condition is evaluated (`conditions[1]`).
 - Plots.jl and Makie.jl are not dependencies. RecipesBase.jl is a weak dependency. There is
-  no Makie.jl extension, and one is not to be added.
+  no Makie.jl extension, and one is not to be added: Makie.jl users build the bar chart
+  directly from `SensitivityResult` (see `docs/src/ext/plotting.md`).
 - No model-specific code here; worked examples belong to SmoreExamples.jl.
 
 ## Documentation conventions
