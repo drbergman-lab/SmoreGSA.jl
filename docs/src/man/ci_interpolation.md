@@ -45,15 +45,16 @@ One combination of CM parameter sets and interpolator works; the others throw an
     `RBFCIInterp` is a type that SmoreBase.jl defines for radial basis function
     interpolation on such designs; no interpolation is implemented for it.
 
-!!! tierjournal "2026-05-20 — Nearest-neighbour bounds were the plan for the first version"
-    Planned: take the CI bounds of the closest CM parameter set (Euclidean distance), with
-    linear and RBF interpolation deferred. Source: `progress.md`, session of 2026-05-20,
-    written before the first commit of the code.
+!!! tierjournal "2026-05-20 — Nearest-neighbour bounds were the design for the first version"
+    Decided for the first version: take the CI bounds of the closest CM parameter set
+    (Euclidean distance), with linear and RBF interpolation deferred. The same session
+    records the source files as implemented. Source: `progress.md`, session of 2026-05-20.
 
 !!! tierjournal "2026-05-21 — The first commit already interpolates linearly on a grid"
     The first commit of the code (`06c2c3a`) contains `src/sensitivity/interp.jl` with
     `LinearCIInterp` on a `GridCMSample`, an unimplemented `RBFCIInterp`, and no
-    nearest-neighbour code. Why the plan of the day before changed is not recorded.
+    nearest-neighbour code. Why it differs from the design recorded the day before is not
+    recorded.
 
 !!! tierjournal "2026-05-22 — The interpolator types moved to SmoreBase.jl"
     `AbstractCIInterpolator`, `LinearCIInterp`, `RBFCIInterp`, the CM sample types and
@@ -113,7 +114,13 @@ sensitivity_S1(result)
 
     An open side is read as `something(profile.ci_lower, prior_lb)`, with `prior_lb` the
     minimum of `uq.fit_result.prior.distributions[i]`. If that SM prior distribution has
-    unlimited support, the table holds an infinite value and the draws are not finite.
+    unlimited support, the table holds an infinite value at that CM parameter set. In the
+    grid cells around it, where that value has weight, the interpolated bound is infinite
+    and the draws are not finite, with no error. Where its weight is zero (on the edges of
+    those cells away from it, the neighbouring CM parameter sets included), the
+    interpolation gives `0 * Inf = NaN`, and
+    `SmoreBase.sampleSMParametersInBounds` throws an `ArgumentError` saying that an
+    interpolated CI box may have crossed.
 
 ## A design that is not a grid
 

@@ -19,13 +19,13 @@ runSensitivity
 
 ## Methods
 
-```@docs
-EFAST
-```
-
 !!! tierfull
     `Morris`, the other method, is the type of GlobalSensitivity.jl; see
     [Re-exported names](@ref).
+
+```@docs
+EFAST
+```
 
 ## Results
 

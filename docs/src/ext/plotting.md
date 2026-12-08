@@ -154,8 +154,8 @@ outputs    = result.output_labels
 (S1 = S1, ST = ST, parameters = parameters, outputs = outputs)
 ```
 
-!!! tierjournal "2026-06-24 — No Makie extension"
-    The package had a Makie extension with one method, `Makie.plot(r::SensitivityResult)`,
+!!! tierjournal "2026-06-24 — No Makie.jl extension"
+    The package had a Makie.jl extension with one method, `Makie.plot(r::SensitivityResult)`,
     which built the figure, the axis and a legend at a fixed position. Decided: remove it,
     following the same decision in SmoreBase.jl. The figure could not be customised without
     reaching into its contents, and the method added nothing over building the chart from

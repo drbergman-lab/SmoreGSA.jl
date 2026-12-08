@@ -7,7 +7,9 @@
 
 The site was reorganised into tiered pages with this journal, every example was made to
 run in the build, and the README was corrected against the code (interpolation method,
-the Quick Start, the status list).
+the Quick Start, the status list). The dated entries of the deleted `progress.md` were
+read back from the git history (`git show 0ccaf19^:progress.md`); most of the 2026-05 to
+2026-07 entries in this journal come from them, the others from commits and pull requests.
 
 *From [`dev/architecture.md`](architecture.md)*
 
@@ -46,22 +48,20 @@ argument, matching their 20-point profiles. Test-only change. Source: pull reque
 `progress.md`, the session journal at the repository root, was deleted along with the
 workflow steps in `CLAUDE.md` that kept it up to date. The one fact recorded only there
 was kept as a comment beside the plot recipe (why the attribute is `groupby`). Source:
-pull request #15. Its dated entries were read back from the git history
-(`git show 0ccaf19^:progress.md`) and are the source of the 2026-05 to 2026-07 entries
-in this journal.
+pull request #15.
 
 *From [`dev/architecture.md`](architecture.md)*
 
-## 2026-10-29 — SmoreBase 0.5 is required
+## 2026-10-29 — SmoreBase.jl 0.5 is required
 
 SmoreBase.jl 0.5.0 replaced `AnalyticalSurrogateModel` and `CustomSolverSurrogateModel`
 with `CustomSurrogateModel`, which the tests here already used. Under the earlier bound
-the CI resolved SmoreBase 0.4.3 and failed. The bound moved to 0.5 and this package to
-0.5.0, since it no longer works with SmoreBase 0.4. Source: pull request #12.
+the CI resolved SmoreBase.jl 0.4.3 and failed. The bound moved to 0.5 and this package to
+0.5.0, since it no longer works with SmoreBase.jl 0.4. Source: pull request #12.
 
 *From [`dev/architecture.md`](architecture.md)*
 
-## 2026-07-02 — \"cohort\" became \"CM param_set\" in comments and documents
+## 2026-07-02 — “cohort” became “CM param_set” in comments and documents
 
 SmoreBase.jl renamed `param_set` to `cm_param_set` throughout its API. No code here
 called the renamed functions, but comments and documents said "cohort" for the same
@@ -106,9 +106,9 @@ and #8.
 
 *From [`man/sensitivity.md`](../man/sensitivity.md)*
 
-## 2026-06-24 — No Makie extension
+## 2026-06-24 — No Makie.jl extension
 
-The package had a Makie extension with one method, `Makie.plot(r::SensitivityResult)`,
+The package had a Makie.jl extension with one method, `Makie.plot(r::SensitivityResult)`,
 which built the figure, the axis and a legend at a fixed position. Decided: remove it,
 following the same decision in SmoreBase.jl. The figure could not be customised without
 reaching into its contents, and the method added nothing over building the chart from
@@ -150,15 +150,16 @@ at once, instead of passing `nothing` on to fail obscurely further in. Source:
 
 The first commit of the code (`06c2c3a`) contains `src/sensitivity/interp.jl` with
 `LinearCIInterp` on a `GridCMSample`, an unimplemented `RBFCIInterp`, and no
-nearest-neighbour code. Why the plan of the day before changed is not recorded.
+nearest-neighbour code. Why it differs from the design recorded the day before is not
+recorded.
 
 *From [`man/ci_interpolation.md`](../man/ci_interpolation.md)*
 
-## 2026-05-20 — Nearest-neighbour bounds were the plan for the first version
+## 2026-05-20 — Nearest-neighbour bounds were the design for the first version
 
-Planned: take the CI bounds of the closest CM parameter set (Euclidean distance), with
-linear and RBF interpolation deferred. Source: `progress.md`, session of 2026-05-20,
-written before the first commit of the code.
+Decided for the first version: take the CI bounds of the closest CM parameter set
+(Euclidean distance), with linear and RBF interpolation deferred. The same session
+records the source files as implemented. Source: `progress.md`, session of 2026-05-20.
 
 *From [`man/ci_interpolation.md`](../man/ci_interpolation.md)*
 
@@ -186,8 +187,9 @@ SM parameter box is looked up, sampled, and the SM output averaged. This mirrors
 
 ## 2026-05-20 — No total-order index for Morris
 
-Decided: the total-order accessor gives `nothing` for Morris, since the method does not
-compute one. Source: `progress.md`, session of 2026-05-20.
+Decided: no total-order index for Morris, since the method does not compute one; ST is
+`nothing` (recorded then as a field of `SensitivityResult`). Source: `progress.md`,
+session of 2026-05-20.
 
 *From [`man/sensitivity.md`](../man/sensitivity.md)*
 

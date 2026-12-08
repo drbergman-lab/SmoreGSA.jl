@@ -61,8 +61,8 @@ pkg> add SmoreBase SmoreGSA
 Fit logistic growth at nine CM parameter sets, profile it, and ask which CM parameter drives the final population.
 
 !!! tierbrief
-    The first four blocks are SmoreBase.jl: the SM, the CM parameter sets, the CM output, and
-    the fits and profiles. The last block is SmoreGSA.jl.
+    The code has five parts, each under a comment. The first four are SmoreBase.jl: the SM,
+    the CM parameter sets, the CM output, and the fits and profiles. The last is SmoreGSA.jl.
 
 !!! tierfull
     The SM is logistic growth, ``du/dt = r\,u\,(1 - u/K)`` from ``u(0) = 10``, written in

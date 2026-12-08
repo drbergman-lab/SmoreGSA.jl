@@ -258,8 +258,9 @@ sensitivity_ST(result_morris) === nothing
 ```
 
 !!! tierjournal "2026-05-20 — No total-order index for Morris"
-    Decided: the total-order accessor gives `nothing` for Morris, since the method does not
-    compute one. Source: `progress.md`, session of 2026-05-20.
+    Decided: no total-order index for Morris, since the method does not compute one; ST is
+    `nothing` (recorded then as a field of `SensitivityResult`). Source: `progress.md`,
+    session of 2026-05-20.
 
 ## Choose the outputs
 
@@ -304,7 +305,7 @@ Every keyword of [`runSensitivity`](@ref), with its default.
 | `times` | the times of `problem.data`; required when the SM is passed instead of the problem | Times at which the SM is evaluated |
 | `conditions` | the conditions of `problem.data`; `ConditionSpec()` when the SM is passed | Conditions of the SM; only the first is used |
 | `outputFn` | last value of each variable | Function from the prediction matrix to the outputs |
-| `n_sm_samples` | `16` | Number of draws of the SM parameters at each CM parameter point |
+| `n_sm_samples` | `16` | Number of draws of the SM parameters at each CM parameter point, a point where the method asks for the output (in general not one of the CM parameter sets) |
 | `interpolator` | `LinearCIInterp()` | How CI bounds are interpolated between CM parameter sets; see [CI interpolation](ci_interpolation.md) |
 | `rng` | `Random.default_rng()` | Random number generator for the SM parameter draws |
 

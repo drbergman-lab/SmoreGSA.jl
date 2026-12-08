@@ -8,7 +8,7 @@ Where each piece of SmoreGSA.jl lives, how one call flows from a surrogate model
 
 ## Module map
 
-Six source files, one extension, one test file.
+Seven source files, one extension, one test file.
 
 | Path | What lives there |
 |---|---|
@@ -29,7 +29,7 @@ Six source files, one extension, one test file.
     from an SM and its profiles, and the plumbing to hand that function to
     GlobalSensitivity.jl.
 
-!!! tierjournal "2026-07-02 — \"cohort\" became \"CM param_set\" in comments and documents"
+!!! tierjournal "2026-07-02 — “cohort” became “CM param_set” in comments and documents"
     SmoreBase.jl renamed `param_set` to `cm_param_set` throughout its API. No code here
     called the renamed functions, but comments and documents said "cohort" for the same
     thing; they were changed to match, and the local variable `n_cohorts` in `sampling.jl`
@@ -39,14 +39,14 @@ Six source files, one extension, one test file.
     `progress.md`, the session journal at the repository root, was deleted along with the
     workflow steps in `CLAUDE.md` that kept it up to date. The one fact recorded only there
     was kept as a comment beside the plot recipe (why the attribute is `groupby`). Source:
-    pull request #15. Its dated entries were read back from the git history
-    (`git show 0ccaf19^:progress.md`) and are the source of the 2026-05 to 2026-07 entries
-    in this journal.
+    pull request #15.
 
 !!! tierjournal "2026-12-07 — Documentation pass"
     The site was reorganised into tiered pages with this journal, every example was made to
     run in the build, and the README was corrected against the code (interpolation method,
-    the Quick Start, the status list).
+    the Quick Start, the status list). The dated entries of the deleted `progress.md` were
+    read back from the git history (`git show 0ccaf19^:progress.md`); most of the 2026-05 to
+    2026-07 entries in this journal come from them, the others from commits and pull requests.
 
 ## The flow of one call
 
@@ -60,7 +60,7 @@ Follow `runSensitivity(EFAST(n_samples = 200), problem, uq, cm_sample, cm_prior)
    - calls `SmoreBase._buildBoundsInterpolant(cm_sample, lb_table, ub_table, interpolator)` once;
    - returns the closure `f(u)`.
 4. `src/sensitivity/efast.jl`: `GlobalSensitivity.gsa(f, eFAST(...), [[0.0, 1.0], ...]; samples = n_samples)`.
-5. GlobalSensitivity.jl calls `f(u)` once per CM parameter point. Inside `f`:
+5. GlobalSensitivity.jl calls `f(u)` once per CM parameter point, a point of CM parameter values where the method asks for the output (in general not one of the CM parameter sets). Inside `f`:
    - `θ_CM[i] = quantile(cm_prior.distributions[i], u[i])`;
    - `lb, ub = get_bounds(θ_CM)`;
    - `SmoreBase.sampleSMParametersInBounds(lb, ub; nSamples = n_sm_samples, rng)`, a matrix `[n_sm_params × n_sm_samples]`;
@@ -75,22 +75,22 @@ Follow `runSensitivity(EFAST(n_samples = 200), problem, uq, cm_sample, cm_prior)
 
 ## Invariants
 
-What the rest of the code, the plot recipe and the other Smore packages rely on.
+What the rest of the code, the plot recipe and the other packages of the Smore.jl family rely on.
 
 - **`f` takes a point of the unit cube.** The CM prior is applied inside `f`. Every `_runSensitivity` method must pass the bounds `[0, 1]` for each CM parameter. Passing the prior's own bounds would apply the prior twice.
 - **`uqResults[k]` belongs to row `k` of `cm_sample.params`.** Nothing checks the pairing. A wrong order gives wrong numbers without an error.
 - **Index matrices are `[n_outputs × n_cm_params]` for every method.** The accessors document that layout and `ext/SmoreGSAPlotsExt.jl` assumes it.
 - **`sensitivity_ST` returns `nothing` when the method has no total-order index.** The recipe tests `ST !== nothing` to decide whether to stack.
 - **The grid check happens before the analysis.** `_validatePriorVsGrid` runs once in `_buildCMCallable`, so `get_bounds` is never asked for a point outside the grid and needs no check of its own.
-- **Four SmoreBase.jl functions used here are internal there:** `_buildBoundsInterpolant`, `_evaluate`, `_times`, `_conditions`. A change to any of them in SmoreBase.jl breaks this package. The `[compat]` entry for SmoreBase in `Project.toml` is what guards against that.
+- **Four SmoreBase.jl functions used here are internal there:** `_buildBoundsInterpolant`, `_evaluate`, `_times`, `_conditions`. A change to any of them in SmoreBase.jl breaks this package. The `[compat]` entry `SmoreBase = "0.5"` in `Project.toml` guards only against a new minor version; a 0.5.x patch release can still change these functions, and the test suite is what catches it.
 - **Plots.jl is not a dependency.** RecipesBase.jl is a weak dependency and the recipe lives in the extension. There is no Makie.jl extension and one is not to be added (see the journal entry on [Plotting](../ext/plotting.md)).
 - **No model-specific code.** Worked examples belong to SmoreExamples.jl.
 
-!!! tierjournal "2026-10-29 — SmoreBase 0.5 is required"
+!!! tierjournal "2026-10-29 — SmoreBase.jl 0.5 is required"
     SmoreBase.jl 0.5.0 replaced `AnalyticalSurrogateModel` and `CustomSolverSurrogateModel`
     with `CustomSurrogateModel`, which the tests here already used. Under the earlier bound
-    the CI resolved SmoreBase 0.4.3 and failed. The bound moved to 0.5 and this package to
-    0.5.0, since it no longer works with SmoreBase 0.4. Source: pull request #12.
+    the CI resolved SmoreBase.jl 0.4.3 and failed. The bound moved to 0.5 and this package to
+    0.5.0, since it no longer works with SmoreBase.jl 0.4. Source: pull request #12.
 
 ## Tests
 
@@ -138,7 +138,7 @@ julia --project=docs docs/make.jl
     next to Documenter.
 
     `docs/src/assets/tiers.css` and `docs/src/assets/tiers.js` implement the depth selector
-    and are shared with the other Smore sites. Only `architecture.md` and `journal.md`
+    and are shared with the sites of the other Smore.jl packages. Only `architecture.md` and `journal.md`
     belong under `docs/src/dev/`: the selector hides those two from the sidebar below the
     Dev and Journal depths by matching their paths.
 
@@ -153,20 +153,12 @@ A method of GlobalSensitivity.jl other than EFAST and Morris needs four methods 
 | `sensitivity_S1(r::SensitivityResult{<:ResultType})` | `src/sensitivity/results.jl` | Return a matrix `[n_outputs × n_cm_params]` |
 | `sensitivity_ST(r::SensitivityResult{<:ResultType})` | `src/sensitivity/results.jl` | Return a matrix of the same layout, or `nothing` |
 
-!!! tierdev
-    `EFAST` is the worked case in the repository. It needed a type of its own
-    (`src/sensitivity/methods.jl`) only because `gsa` wants the number of samples as a
-    keyword; a method whose settings all live on the GlobalSensitivity.jl type, like
-    `Morris`, needs no type. `runSensitivity` itself accepts any
-    `GlobalSensitivity.GSAMethod` and needs no change.
-
+!!! tierfull
     The block below adds Sobol indices. It is written as it runs from outside the package,
     with the `SmoreGSA.` prefix; inside the package the prefix goes and each method goes into
     the file named in the table. The number of samples is fixed at 500 only to keep the
     sketch short; with it, GlobalSensitivity.jl prints a warning from QuasiMonteCarlo.jl about
-    its default design matrices. These functions are internal (their names start with an underscore, or
-    they are extended for a new type), so this is a change to the package, not a supported
-    way to extend it from user code.
+    its default design matrices. The block is not run by the docs build; it was run by hand.
 
 ```julia
 using SmoreGSA
@@ -183,6 +175,17 @@ SmoreGSA.sensitivity_ST(r::SensitivityResult{<:GS.SobolResult}) = r.gsa_result.S
 # then, with the inputs of the Sensitivity analysis page:
 # result = runSensitivity(GS.Sobol(), problem, uq, cm_sample, cm_prior)
 ```
+
+!!! tierdev
+    These functions are internal (their names start with an underscore, or they are
+    extended for a new type), so this is a change to the package, not a supported way to
+    extend it from user code.
+
+    `EFAST` is the worked case in the repository. It needed a type of its own
+    (`src/sensitivity/methods.jl`) only because `gsa` wants the number of samples as a
+    keyword; a method whose settings all live on the GlobalSensitivity.jl type, like
+    `Morris`, needs no type. `runSensitivity` itself accepts any
+    `GlobalSensitivity.GSAMethod` and needs no change.
 
 !!! tierjournal "2026-07-02 — _runSensitivity takes the method first"
     The internal function was `_runSensitivity(f, n_cm, method)`, with the argument it
