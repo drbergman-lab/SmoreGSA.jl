@@ -10,6 +10,7 @@ DocMeta.setdocmeta!(SmoreGSA, :DocTestSetup, :(using SmoreGSA); recursive=true)
 
 makedocs(;
     modules=[SmoreGSA],
+    repo=Remotes.GitHub("drbergman-lab", "SmoreGSA.jl"),   # source links need no GitHub `origin`
     authors="Daniel Bergman <danielrbergman@gmail.com> and contributors",
     sitename="SmoreGSA.jl",
     format=Documenter.HTML(;
