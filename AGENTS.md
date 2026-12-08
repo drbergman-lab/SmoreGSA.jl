@@ -103,7 +103,6 @@ A feature is complete when **all** of the following are true:
 
 ### Julia environment
 
-- Always run Julia with `--project=.`
 - Do not edit `Manifest.toml` or add/bump dependencies without explicit approval.
 
 ## What the package does
@@ -138,7 +137,7 @@ When adding a new source file, add its `include(...)` and update `export` in
 
 ## Commands
 
-Run all of them from the repository root.
+Run all of them from the repository root. The shell may set `JULIA_PROJECT`; always pass `--project` explicitly.
 
 ```
 # tests (single file; there is no way to select one test set)
