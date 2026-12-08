@@ -21,7 +21,7 @@ Seven source files, one extension, one test file.
 | `src/sensitivity/results.jl` | `SensitivityResult`, `sensitivity_S1`, `sensitivity_ST`, `_n_outputs` |
 | `ext/SmoreGSAPlotsExt.jl` | The plot recipe for `SensitivityResult`; loaded when RecipesBase.jl is |
 | `test/runtests.jl` | The whole test suite |
-| `docs/make.jl`, `docs/tiercheck.jl` | The site build; `tiercheck.jl` checks the order of the tier blocks |
+| `docs/make.jl`, `docs/tiercheck.jl` | The site build; `tiercheck.jl` checks the order and names of the tier blocks |
 
 !!! tierdev
     The package has no state and no types of its own for CM parameter sets, priors, SMs or
@@ -99,8 +99,8 @@ julia --project=docs docs/make.jl
 
 !!! tierdev
     `docs/make.jl` includes `docs/tiercheck.jl` first, which warns when the tier blocks of a
-    section under `docs/src` are out of order or use an unknown tier name. The doctests are the `jldoctest` blocks in the
-    docstrings of `src/`; they run as part of the build, and on their own in the `docs` job
+    section under `docs/src` are out of order or use an unknown tier name. The doctests are
+    the `jldoctest` blocks in the docstrings of `src/`; they run as part of the build, and on their own in the `docs` job
     of `.github/workflows/CI.yml`. The pages' `@example` blocks run in the build too, so the
     docs environment (`docs/Project.toml`) lists SmoreBase, Distributions, Plots and Random
     next to Documenter.
