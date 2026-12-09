@@ -74,7 +74,7 @@ plot(result)
 |---|---|
 | Run an analysis step by step, choose a method, a CM prior and the outputs | [Sensitivity analysis](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/sensitivity/) |
 | Understand how confidence interval (CI) bounds are found between CM parameter sets | [CI interpolation](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/ci_interpolation/) |
-| Check what is not implemented | [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) |
+| Check the limits and what is planned | [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) |
 | Plot a result | [Plotting](https://drbergman-lab.github.io/SmoreGSA.jl/stable/ext/plotting/) |
 | Look up a function or a type | [API reference](https://drbergman-lab.github.io/SmoreGSA.jl/stable/api/) |
 
@@ -91,8 +91,12 @@ plot(result)
 
 ## Roadmap
 
-The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what happens in each case below.
+The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what happens today in each case below.
 
-- [ ] Lift SM sensitivity to CM parameter space
-- [ ] CI-bound interpolation for CM parameter sets that are not on a grid (`ScatteredCMSample` and `RBFCIInterp` exist in SmoreBase.jl, but no interpolation is implemented for them; `runSensitivity` throws an error)
-- [ ] Multi-condition averaging (`runSensitivity` uses the first condition only)
+- [ ] CI-bound interpolation for CM parameter sets that are not on a grid
+- [ ] Interpolation methods other than linear, radial basis functions among them (`RBFCIInterp` exists in SmoreBase.jl as a placeholder)
+- [ ] More sensitivity methods, Sobol and random balance design (RBD) first
+- [ ] Use the shape of each profile when drawing SM parameters
+- [ ] A convergence check for the number of SM parameter draws
+- [ ] Parallel evaluation, over the CM parameter draws and over the SM parameter draws
+- [ ] Under consideration: indices for every condition, each computed separately (`runSensitivity` analyses one condition per call)

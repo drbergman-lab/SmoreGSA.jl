@@ -11,20 +11,14 @@ Draw a [`SensitivityResult`](@ref), the sensitivity of complex model (CM) output
     available when Plots.jl is loaded, and SmoreGSA.jl itself does not depend on Plots.jl.
 
 !!! tierfull
-    The chart has one cluster of bars per output and, inside a cluster, one bar per CM
-    parameter. Each bar rises to the first-order measure
-    (`sensitivity_S1`). For a result with total-order indices, which means EFAST, a lighter
-    segment from S1 up to ST is stacked on top, so that the full height of the bar is ST.
-
     Plots.jl is installed like any other package (`pkg> add Plots`).
 
-## Plot a result
+## A result to plot
 
-Call `plot` on the result of [`runSensitivity`](@ref).
+The examples on this page plot the result of the analysis below.
 
 !!! tierbrief
-    The analysis below has two outputs, the population at time 2 and at the last time, so
-    the chart has two clusters.
+    It has two CM parameters and two outputs, the population at time 2 and at the last time.
 
 ```@example plt
 using SmoreBase, SmoreGSA
@@ -50,7 +44,23 @@ result = runSensitivity(
     EFAST(n_samples = 200), problem, uq, cm_sample, cm_prior;
     outputFn = pred -> [pred[5, 1], pred[end, 1]],
 )
+nothing # hide
+```
 
+## Plot a result
+
+Call `plot` on the result of [`runSensitivity`](@ref).
+
+!!! tierbrief
+    The result has two outputs, so the chart has two clusters.
+
+!!! tierfull
+    The chart has one cluster of bars per output and, inside a cluster, one bar per CM
+    parameter. Each bar rises to the first-order measure
+    (`sensitivity_S1`). For a result with total-order indices, which means EFAST, a lighter
+    segment from S1 up to ST is stacked on top, so that the full height of the bar is ST.
+
+```@example plt
 plot(result)
 savefig("sensitivity_by_output.svg"); nothing # hide
 ```
@@ -72,13 +82,14 @@ Two attributes belong to the recipe: `groupby` and `show_ST`.
 | `show_ST` | `true` | Whether to stack the segment from S1 to ST. No effect on a result without ST. |
 
 !!! tierfull
-    The recipe also sets the tick labels (the output labels or the CM parameter names), the
-    axis labels (`"Output"` or `"CM Parameter"`, and `"Sensitivity index"`) and the legend
-    position (outside, top right). Attributes passed to `plot` take precedence, so
-    `title`, `size`, `ylabel`, `legend` and the rest of Plots.jl work as usual.
+    The recipe also gives defaults for the tick labels (the output labels or the CM
+    parameter names), the axis labels (`"Output"` or `"CM Parameter"`, and
+    `"Sensitivity index"`) and the legend position (outside, top right). Attributes passed
+    to `plot` take precedence, so `xticks`, `xlabel`, `ylabel`, `legend`, `title`, `size`
+    and the rest of Plots.jl work as usual.
 
-    When there is one bar per cluster, the legend entry reads `S1`; otherwise the entries
-    are the names of the bars within a cluster.
+    With one bar per cluster, the legend is `S1`. Otherwise it lists the names of the bars
+    within a cluster.
 
 ```@example plt
 plot(result; groupby = :parameter, title = "Clusters by CM parameter")
@@ -110,8 +121,8 @@ A Morris result has no total-order index, so the bars are plain.
 
 !!! tierfull
     The heights are µ*, the mean absolute elementary effects, in the units of the output.
-    The recipe labels the vertical axis "Sensitivity index" for every method; pass
-    `ylabel` to say what is drawn.
+    By default the recipe labels the vertical axis "Sensitivity index" for every method;
+    pass `ylabel` to say what is drawn.
 
 ```@example plt
 Random.seed!(1)

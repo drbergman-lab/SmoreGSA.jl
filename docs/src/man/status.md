@@ -4,37 +4,28 @@ CurrentModule = SmoreGSA
 
 # Status and limitations
 
-What SmoreGSA.jl does not do yet, and what happens in each case.
+The limits of SmoreGSA.jl as it stands, what happens at each of them, and which are planned work.
 
 !!! tierbrief
     Sensitivity of complex model (CM) output to CM parameters works for EFAST and Morris on
-    a grid of CM parameter sets. The list below is what to check before planning a study
-    around the package.
+    a grid of CM parameter sets. Most of the limits below are planned work; the last column
+    says which.
 
-## Not implemented
+## Limits and plans
 
-Each item below is absent from the package as it stands.
-
-| Missing | What happens instead |
-|---|---|
-| CI interpolation for CM parameter sets that do not form a grid | `runSensitivity` throws an error for a `ScatteredCMSample`, and for a matrix whose rows are not a regular grid |
-| Radial basis function interpolation (`RBFCIInterp`) | `runSensitivity` throws an error; `LinearCIInterp()` is the only interpolator |
-| Nearest-neighbour lookup of CI bounds | There is no such option; bounds are always interpolated linearly |
-| Extrapolation of CI bounds beyond the grid | A CM prior whose support leaves the grid throws an `ArgumentError` |
-| Averaging over several conditions | Only the first condition is used; the others are ignored without a warning |
-| Sensitivity methods other than EFAST and Morris | Any other method of GlobalSensitivity.jl throws a `MethodError` |
-| Sensitivity of SM output to SM parameters, and carrying such indices over to the CM parameters | No function for either |
-| Using the shape of each profile when drawing SM parameters | The SM parameters are drawn uniformly inside the interpolated CI box |
-| A number of SM parameter draws that adapts to the width of the CI | `n_sm_samples` is one fixed number for the whole analysis |
-| Names for the outputs | Outputs are labelled `"output_1"`, `"output_2"`, … |
-| Parallel evaluation | The SM evaluations of one analysis run one after another |
-| A Makie.jl recipe | Build the chart from the accessors; see [Plotting](../ext/plotting.md#Without-Plots.jl) |
+| Limit | What happens now | Planned |
+|---|---|---|
+| The CM parameter sets must form a regular grid | `runSensitivity` throws an error for a `ScatteredCMSample`, and for a matrix whose rows are not a regular grid | Yes |
+| Confidence interval (CI) bounds are interpolated linearly. Other interpolation methods, such as radial basis functions (`RBFCIInterp`), are not implemented | `runSensitivity` throws an error for any interpolator other than `LinearCIInterp()` | Yes: radial basis functions, among others |
+| CI bounds are not extrapolated beyond the grid | A CM prior whose support leaves the grid throws an `ArgumentError` | No |
+| One analysis covers one condition | The first condition is analysed. To analyse another, pass `conditions = ConditionSpec("name")` with that condition's label, and run once per condition | Under consideration: indices for every condition, each computed separately, by default |
+| The sensitivity methods are EFAST and Morris | Any other method of GlobalSensitivity.jl throws a `MethodError` | Yes: Sobol and random balance design (RBD) first |
+| Sensitivity of surrogate model (SM) output to SM parameters is not part of this package | Call GlobalSensitivity.jl on the SM directly | No |
+| The shape of each profile is not used when SM parameters are drawn | The SM parameters are drawn uniformly inside the interpolated CI box | Yes |
+| There is no convergence check for the number of SM parameter draws | `n_sm_samples` is a number you choose; nothing tests whether more draws would change the indices | Yes |
+| Nothing is evaluated in parallel | One analysis runs serially, both over the CM parameter draws of the design and over the SM parameter draws at each of them | Yes: at both levels |
 
 !!! tierfull
-    **Conditions.** If the SM was fitted to data with several conditions, the analysis
-    describes the first one. To analyse another, pass `conditions = ConditionSpec("name")`
-    with that condition's label, and run once per condition.
-
     **Designs that are not grids.** The CM has to be run on a full grid of CM parameter
     sets, and the number of sets in a grid is the product of the numbers of values per CM
     parameter.
