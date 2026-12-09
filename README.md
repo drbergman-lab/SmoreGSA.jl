@@ -74,7 +74,7 @@ plot(result)
 |---|---|
 | Run an analysis step by step, choose a method, a CM prior and the outputs | [Sensitivity analysis](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/sensitivity/) |
 | Understand how confidence interval (CI) bounds are found between CM parameter sets | [CI interpolation](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/ci_interpolation/) |
-| Check the limits and what is planned | [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) |
+| Check what is covered today and what is planned | [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) |
 | Plot a result | [Plotting](https://drbergman-lab.github.io/SmoreGSA.jl/stable/ext/plotting/) |
 | Look up a function or a type | [API reference](https://drbergman-lab.github.io/SmoreGSA.jl/stable/api/) |
 
@@ -91,12 +91,12 @@ plot(result)
 
 ## Roadmap
 
-The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what happens today in each case below.
+The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what the package does today in each area below.
 
 - [ ] CI-bound interpolation for CM parameter sets that are not on a grid
 - [ ] Interpolation methods other than linear, radial basis functions among them (`RBFCIInterp` exists in SmoreBase.jl as a placeholder)
 - [ ] More sensitivity methods, Sobol and random balance design (RBD) first
 - [ ] Use the shape of each profile when drawing SM parameters
 - [ ] A convergence check for the number of SM parameter draws
-- [ ] Parallel evaluation, over the CM parameter draws and over the SM parameter draws
+- [ ] Parallel evaluation, over the CM parameter points the method asks for and over the SM parameter draws at each
 - [ ] Under consideration: indices for every condition, each computed separately (`runSensitivity` analyses one condition per call)

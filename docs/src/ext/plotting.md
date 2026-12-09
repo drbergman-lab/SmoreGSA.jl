@@ -84,9 +84,14 @@ Two attributes belong to the recipe: `groupby` and `show_ST`.
 !!! tierfull
     The recipe also gives defaults for the tick labels (the output labels or the CM
     parameter names), the axis labels (`"Output"` or `"CM Parameter"`, and
-    `"Sensitivity index"`) and the legend position (outside, top right). Attributes passed
-    to `plot` take precedence, so `xticks`, `xlabel`, `ylabel`, `legend`, `title`, `size`
-    and the rest of Plots.jl work as usual.
+    `"Sensitivity index"`) and the legend position (outside, top right). An attribute
+    passed to `plot` takes precedence over these defaults: `xticks`, `xlabel`, `ylabel`,
+    `legend`. Attributes the recipe does not set, such as `title`, `size` and `ylims`, work
+    as usual.
+
+    The recipe fixes the series type, the positions and widths of the bars, the legend
+    entries and the opacity of the ST segment. Colours follow `palette`, one colour per bar
+    within a cluster.
 
     With one bar per cluster, the legend is `S1`. Otherwise it lists the names of the bars
     within a cluster.
