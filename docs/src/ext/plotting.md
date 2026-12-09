@@ -123,7 +123,8 @@ Pass the attributes of Plots.jl to `plot` to set the legend entries, the colors,
 !!! tierbrief
     A row matrix with one entry per bar, such as `label = ["rate" "capacity"]` or
     `color = [:teal :orange]`, applies to each bar and to its ST segment. For `fillalpha`,
-    a row matrix with two entries per bar sets the bars and the ST segments apart.
+    a row matrix with the values for the bars followed by the values for the ST segments,
+    such as `[1.0 1.0 0.25 0.25]` for two bars per cluster, sets the two apart.
 
 !!! tierfull
     The attributes of Plots.jl work as they do in any plot, and an attribute passed to
@@ -164,9 +165,10 @@ savefig("sensitivity_own_style.svg"); nothing # hide
     In `ext/SmoreGSAPlotsExt.jl`, `seriestype` and the `fillrange` of the ST segments are
     set with `:=`. So is `label = ""` on the ST segments when the caller's `label` has fewer
     than `2n` entries, as described below. Every other attribute is set with `-->`, so a
-    value passed to `plot` wins, `fillalpha` included. Plots.jl resolves aliases (`color`, `c`, `palette`, `lab`, `fa`) before the recipe
-    runs, and slices a row matrix afterwards, by the position of the series in the plot
-    call; that is why the recipe emits every S1 bar before any ST segment.
+    value passed to `plot` wins, `fillalpha` included. Plots.jl resolves aliases (`color`,
+    `c`, `lab`, `fa`) before the recipe runs, and slices a row matrix afterwards, by the
+    position of the series in the plot call; that is why the recipe emits every S1 bar
+    before any ST segment.
 
     The ST segments are kept out of the legend by their label: a `label` passed with fewer
     than `2n` columns is replaced by `""` on the ST segments. Setting `primary = false` on
