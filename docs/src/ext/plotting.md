@@ -80,7 +80,7 @@ Three attributes belong to the recipe: `groupby`, `show_ST` and `ST_fillalpha`.
 |---|---|---|
 | `groupby` | `:output` | `:output`: one cluster per output, one bar per CM parameter. `:parameter`: one cluster per CM parameter, one bar per output. Any other value throws an `ArgumentError`. |
 | `show_ST` | `true` | Whether to stack the segment from S1 to ST. No effect on a result without ST. |
-| `ST_fillalpha` | `0.45`, or the `fillalpha` passed to `plot` | Opacity of the ST segments alone. It takes precedence over `fillalpha`. |
+| `ST_fillalpha` | the `fillalpha` passed to `plot`, else `0.45` | Opacity of the ST segments alone. It takes precedence over `fillalpha`. |
 
 !!! tierfull
     The recipe also gives defaults for the tick labels (the output labels or the CM
@@ -126,7 +126,7 @@ Pass the attributes of Plots.jl to `plot` to set the legend entries, the colors,
     `color = [:teal :orange]`, applies to each bar and to its ST segment.
 
 !!! tierfull
-    Every attribute of Plots.jl works as it does in any plot, and an attribute passed to
+    The attributes of Plots.jl work as they do in any plot, and an attribute passed to
     `plot` takes precedence over the recipe's defaults: `label`, `color` (or
     `seriescolor`), `palette`, `fillalpha`, `bar_width`, `linecolor`, `linewidth` and the
     others. The recipe sets three things itself, because they are the data of the chart:
@@ -151,9 +151,10 @@ savefig("sensitivity_own_style.svg"); nothing # hide
 ![The same chart with the bars named rate and capacity, in teal and orange, and fainter ST segments](sensitivity_own_style.svg)
 
 !!! tierdev
-    Every attribute in `ext/SmoreGSAPlotsExt.jl` other than `seriestype` and the
-    `fillrange` of the ST segments is set with `-->`, so a value passed to `plot` wins.
-    Plots.jl resolves aliases (`color`, `c`, `palette`, `lab`, `fa`) before the recipe
+    In `ext/SmoreGSAPlotsExt.jl`, `seriestype` and the `fillrange` of the ST segments are
+    set with `:=`. So are two attributes of the ST segments that follow from what the caller
+    passed: `fillalpha`, when `ST_fillalpha` is given, and `label = ""`, as described below.
+    Every other attribute is set with `-->`, so a value passed to `plot` wins. Plots.jl resolves aliases (`color`, `c`, `palette`, `lab`, `fa`) before the recipe
     runs, and slices a row matrix afterwards, by the position of the series in the plot
     call; that is why the recipe emits every S1 bar before any ST segment.
 

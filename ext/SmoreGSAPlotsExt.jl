@@ -44,7 +44,7 @@ plot(result)                        # result from runSensitivity; clusters by ou
 plot(result; groupby = :parameter)  # clusters by CM parameter
 plot(result; show_ST = false)       # S1 only
 plot(result; label = ["growth rate" "capacity"], color = [:teal :orange])
-plot(result; ST_fillalpha = 0.2)   # fainter ST segments
+plot(result; ST_fillalpha = 0.2)    # fainter ST segments
 ```
 """
 @recipe function f(r::SensitivityResult)

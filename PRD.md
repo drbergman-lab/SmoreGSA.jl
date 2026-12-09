@@ -29,7 +29,7 @@
   - `cm_prior::ParameterPrior` — CM parameter distributions/bounds for the GSA sweep; full distributions used via inverse-CDF transform. The support of each distribution must lie within the grid along that CM parameter; otherwise `ArgumentError`
   - `times::AbstractVector` — time grid for SM evaluation (required keyword)
   - `conditions::ConditionSpec` — experimental conditions (default: `ConditionSpec()`)
-  - `outputFn::Function` — maps SM prediction `[n_times × n_outputs]` → `Vector{Float64}`; default: last time point of each output variable
+  - `outputFn::Function` — maps SM prediction `[n_times × n_variables]` → `Vector{Float64}`, one entry per output; default: last time point of each variable
   - `n_sm_samples::Int` — draws of the SM parameters per CM parameter point to average over SM parameter uncertainty (default: 16)
   - `interpolator::AbstractCIInterpolator` — how CI bounds are interpolated between CM parameter sets (default: `LinearCIInterp()`, the only one implemented)
   - `rng::AbstractRNG` — RNG for the SM parameter draws (default: `Random.default_rng()`); the CM parameter points chosen by the GSA method always come from Julia's default generator
