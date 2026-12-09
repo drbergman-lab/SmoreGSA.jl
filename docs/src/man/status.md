@@ -2,7 +2,7 @@
 CurrentModule = SmoreGSA
 ```
 
-# Status and limitations
+# Scope and roadmap
 
 What SmoreGSA.jl covers today, and what is planned next.
 

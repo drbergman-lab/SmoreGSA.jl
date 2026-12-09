@@ -22,7 +22,7 @@ makedocs(;
         "Manual" => [
             "Sensitivity analysis" => "man/sensitivity.md",
             "CI interpolation" => "man/ci_interpolation.md",
-            "Status and limitations" => "man/status.md",
+            "Scope and roadmap" => "man/status.md",
         ],
         "Extensions" => [
             "Plotting" => "ext/plotting.md",

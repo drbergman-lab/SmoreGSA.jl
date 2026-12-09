@@ -165,6 +165,11 @@ end
 
 # ── Plotting recipes ───────────────────────────────────────────────────────────
 
+# The entry of a row-matrix attribute that Plots.jl gives to series `i` of a plot call: it
+# slices the matrix by series position and repeats it when it has fewer columns than series.
+_sliceRow(v::AbstractMatrix, i) = v[1, mod1(i, size(v, 2))]
+_sliceRow(v, i) = v
+
 @testset "Plots — SensitivityResult (EFAST)" begin
     rng    = Random.MersenneTwister(42)
     result = runSensitivity(
@@ -193,6 +198,10 @@ end
     # Morris has no ST → show_ST is irrelevant; always 1 series (S1)
     rds = RecipesBase.apply_recipe(Dict{Symbol,Any}(), result)
     @test length(rds) == 1
+
+    # No ST segments: a `fillalpha` row matrix with `2n` entries gives the bars the first `n`.
+    rds_a = RecipesBase.apply_recipe(Dict{Symbol,Any}(:fillalpha => [0.9 0.3]), result)
+    @test _sliceRow(rds_a[1].plotattributes[:fillalpha], 1) == 0.9
 end
 
 @testset "Plots — SensitivityResult (multi-output)" begin
@@ -255,11 +264,27 @@ end
     end
     @test rds_s[3].plotattributes[:fillrange] == rds_s[1].args[2]   # the data stay
 
-    # `ST_fillalpha` sets the opacity of the ST segments alone, over `fillalpha`.
-    rds_a = RecipesBase.apply_recipe(
-        Dict{Symbol,Any}(:groupby => :parameter, :fillalpha => 0.8, :ST_fillalpha => 0.2), result)
-    @test [rd.plotattributes[:fillalpha] for rd in rds_a] == [0.8, 0.8, 0.2, 0.2]
-    @test all(!haskey(rd.plotattributes, :ST_fillalpha) for rd in rds_a)
+    # The `fillalpha` rule: a row matrix with `2n` entries gives the bars the first `n` and
+    # the ST segments the last `n`. Plots.jl slices a row matrix by series position, so the
+    # recipe must pass the matrix through unchanged and keep the S1 bars first.
+    for (gb, n) in ((:output, 1), (:parameter, 2))   # 1 CM parameter, 2 outputs
+        fa  = [fill(1.0, 1, n) fill(0.3, 1, n)]
+        rds_a = RecipesBase.apply_recipe(Dict{Symbol,Any}(:groupby => gb, :fillalpha => fa), result)
+        @test length(rds_a) == 2n
+        @test all(rd.plotattributes[:fillalpha] == fa for rd in rds_a)
+        @test [_sliceRow(rd.plotattributes[:fillalpha], i) for (i, rd) in enumerate(rds_a)] ==
+              [fill(1.0, n); fill(0.3, n)]
+        @test all(!haskey(rd.plotattributes, :fillrange) for rd in rds_a[1:n])
+        @test all(haskey(rd.plotattributes, :fillrange) for rd in rds_a[n+1:2n])
+        # Without the ST segments the bars take the first `n` entries.
+        rds_b = RecipesBase.apply_recipe(
+            Dict{Symbol,Any}(:groupby => gb, :fillalpha => fa, :show_ST => false), result)
+        @test [_sliceRow(rd.plotattributes[:fillalpha], i) for (i, rd) in enumerate(rds_b)] ==
+              fill(1.0, n)
+    end
+
+    # Without `fillalpha`, the bars keep the Plots.jl default and the ST segments 0.45.
+    @test all(!haskey(rd.plotattributes, :fillalpha) for rd in rds_p[1:2])
 
     # A `label` with one entry per bar names the S1 bars; the ST segments keep no label.
     rds_l = RecipesBase.apply_recipe(

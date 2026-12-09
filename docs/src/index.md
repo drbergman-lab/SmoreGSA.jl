@@ -111,7 +111,7 @@ sensitivity_S1(result)
 |---|---|
 | Run an analysis step by step, choose a method, a CM prior and the outputs | [Sensitivity analysis](man/sensitivity.md) |
 | Understand how CI bounds are found between CM parameter sets | [CI interpolation](man/ci_interpolation.md) |
-| Check what is covered today and what is planned | [Status and limitations](man/status.md) |
+| Check what is covered today and what is planned | [Scope and roadmap](man/status.md) |
 | Plot a result | [Plotting](ext/plotting.md) |
 | Look up a function or a type | [API reference](api.md) |
 

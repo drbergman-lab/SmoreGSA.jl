@@ -74,7 +74,7 @@ plot(result)
 |---|---|
 | Run an analysis step by step, choose a method, a CM prior and the outputs | [Sensitivity analysis](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/sensitivity/) |
 | Understand how confidence interval (CI) bounds are found between CM parameter sets | [CI interpolation](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/ci_interpolation/) |
-| Check what is covered today and what is planned | [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) |
+| Check what is covered today and what is planned | [Scope and roadmap](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) |
 | Plot a result | [Plotting](https://drbergman-lab.github.io/SmoreGSA.jl/stable/ext/plotting/) |
 | Look up a function or a type | [API reference](https://drbergman-lab.github.io/SmoreGSA.jl/stable/api/) |
 
@@ -91,7 +91,7 @@ plot(result)
 
 ## Roadmap
 
-The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what the package does today in each area below.
+The docs page [Scope and roadmap](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what the package does today in each area below.
 
 - [ ] CI-bound interpolation for CM parameter sets that are not on a grid
 - [ ] Interpolation methods other than linear, radial basis functions (`RBFCIInterp` in SmoreBase.jl) among them
