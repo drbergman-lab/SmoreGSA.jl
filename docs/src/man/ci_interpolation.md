@@ -7,9 +7,9 @@ CurrentModule = SmoreGSA
 Between CM parameter sets, the confidence interval (CI) bounds of each surrogate model (SM) parameter are interpolated linearly on the grid of complex model (CM) parameter sets.
 
 !!! tierbrief
-    [`runSensitivity`](@ref) uses `LinearCIInterp()` unless told otherwise, and it is the
-    only interpolator that is implemented. It needs the CM parameter sets on a regular
-    grid, a `GridCMSample`.
+    [`runSensitivity`](@ref) interpolates with `LinearCIInterp()`, on CM parameter sets that
+    form a regular grid (a `GridCMSample`). Other interpolators, and CM parameter sets that
+    are not on a grid, are planned.
 
 !!! tierfull
     The SM is fitted and profiled only at the CM parameter sets, but a sensitivity method
@@ -20,8 +20,8 @@ Between CM parameter sets, the confidence interval (CI) bounds of each surrogate
     parameter set, the interpolated bounds equal the bounds found there.
 
     The interpolated bounds of all SM parameters span a box, and the SM parameters are drawn
-    uniformly inside it. Only the two ends of each CI are carried across the grid; the
-    shape of the profile between them is not used.
+    uniformly inside it. The two ends of each CI are carried across the grid; draws that
+    follow the shape of each profile between them are planned.
 
     A CI side that is open has no bound to interpolate. The end of the SM prior range on
     that side is used in its place, at that CM parameter set.
@@ -31,19 +31,18 @@ Between CM parameter sets, the confidence interval (CI) bounds of each surrogate
 
 ## What is supported
 
-One combination of CM parameter sets and interpolator works; the others throw an error before the analysis starts.
+Run the CM on a grid of CM parameter sets and keep the default interpolator. The other combinations throw an `ErrorException` before the analysis starts.
 
-| CM parameter sets | `interpolator` | What happens |
+| CM parameter sets and `interpolator` | Today | Planned |
 |---|---|---|
-| `GridCMSample` | `LinearCIInterp()` (default) | Multilinear interpolation on the grid |
-| `GridCMSample` | `RBFCIInterp()` | Error: not implemented |
-| `ScatteredCMSample` | `LinearCIInterp()` or `RBFCIInterp()` | Error: not implemented |
+| `GridCMSample` with `LinearCIInterp()` (default) | Multilinear interpolation on the grid | |
+| `GridCMSample` with `RBFCIInterp()` | Throws an `ErrorException` | Other interpolation methods, radial basis functions among them |
+| `ScatteredCMSample`, with either interpolator | Throws an `ErrorException` | Interpolation for CM parameter sets that are not on a grid |
 
 !!! tierfull
-    There is no interpolation for CM parameter sets that do not form a grid. A design such
-    as a Latin hypercube over the CM parameters cannot be used with `runSensitivity`.
-    `RBFCIInterp` is a type that SmoreBase.jl defines for radial basis function
-    interpolation on such designs; no interpolation is implemented for it.
+    A design that is not a grid, such as a Latin hypercube over the CM parameters, is held
+    by a `ScatteredCMSample`. `RBFCIInterp` is the type that SmoreBase.jl defines for radial
+    basis function interpolation.
 
 ## Run with the interpolator named
 
@@ -100,7 +99,7 @@ sensitivity_S1(result)
 
 ## A design that is not a grid
 
-A `ScatteredCMSample` is refused, and so is a matrix whose rows do not form a grid.
+Give the CM parameter sets as a grid: a `ScatteredCMSample`, or a matrix whose rows do not form a grid, throws an error.
 
 !!! tierbrief
     The error comes before any SM evaluation.
@@ -127,7 +126,7 @@ end
 
 ## The CM prior must stay inside the grid
 
-A CM prior whose support reaches beyond the grid is refused: CI bounds are not extrapolated.
+Keep the support of the CM prior inside the grid: a prior that reaches beyond it throws an `ArgumentError`, because CI bounds are not extrapolated.
 
 !!! tierbrief
     Along each CM parameter, the grid's smallest and largest values are the limits for the

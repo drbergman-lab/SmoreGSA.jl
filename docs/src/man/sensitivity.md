@@ -288,7 +288,7 @@ Every keyword of [`runSensitivity`](@ref), with its default.
 Call `Random.seed!` before `runSensitivity`.
 
 !!! tierbrief
-    The `rng` keyword alone does not make a run repeatable.
+    `Random.seed!` makes a run repeatable; the `rng` keyword alone does not.
 
 !!! tierfull
     Two things are random. The method draws the CM parameter points (a random phase for

@@ -43,13 +43,13 @@ These names are exported by SmoreGSA.jl and defined elsewhere.
 |---|---|---|---|
 | `Morris` | GlobalSensitivity.jl | The Morris method of elementary effects, a method for [`runSensitivity`](@ref) | [GlobalSensitivity.jl: Morris method](https://docs.sciml.ai/GlobalSensitivity/stable/methods/morris/) |
 | `GridCMSample` | SmoreBase.jl | CM parameter sets on a regular grid; the layout [`runSensitivity`](@ref) needs | [SmoreBase.jl API reference](https://drbergman-lab.github.io/SmoreBase.jl/stable/api/) |
-| `ScatteredCMSample` | SmoreBase.jl | CM parameter sets at arbitrary points; [`runSensitivity`](@ref) refuses it, see [CI interpolation](man/ci_interpolation.md) | [SmoreBase.jl API reference](https://drbergman-lab.github.io/SmoreBase.jl/stable/api/) |
+| `ScatteredCMSample` | SmoreBase.jl | CM parameter sets at arbitrary points; [`runSensitivity`](@ref) needs a grid today and throws an error for these, see [CI interpolation](man/ci_interpolation.md) | [SmoreBase.jl API reference](https://drbergman-lab.github.io/SmoreBase.jl/stable/api/) |
 
 !!! tierfull
-    The other SmoreBase.jl names that an analysis uses are not re-exported: `ParameterPrior`,
+    Load SmoreBase.jl next to SmoreGSA.jl (`using SmoreBase, SmoreGSA`), or load Smore.jl,
+    for the other SmoreBase.jl names that an analysis uses: `ParameterPrior`,
     `ConditionSpec`, `LinearCIInterp`, `RBFCIInterp`, `CMSample`, and everything needed to
-    fit and profile the SM. Load SmoreBase.jl next to SmoreGSA.jl
-    (`using SmoreBase, SmoreGSA`), or load Smore.jl, which exports all of them.
+    fit and profile the SM.
 
 !!! tierdev
     The docstrings of the re-exported names live in the packages that define them, so the

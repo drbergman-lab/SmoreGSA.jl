@@ -94,7 +94,7 @@ plot(result)
 The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.jl/stable/man/status/) says what the package does today in each area below.
 
 - [ ] CI-bound interpolation for CM parameter sets that are not on a grid
-- [ ] Interpolation methods other than linear, radial basis functions among them (`RBFCIInterp` exists in SmoreBase.jl as a placeholder)
+- [ ] Interpolation methods other than linear, radial basis functions (`RBFCIInterp` in SmoreBase.jl) among them
 - [ ] More sensitivity methods, Sobol and random balance design (RBD) first
 - [ ] Use the shape of each profile when drawing SM parameters
 - [ ] A convergence check for the number of SM parameter draws
