@@ -7,27 +7,44 @@ using RecipesBase
 # ── SensitivityResult recipe ──────────────────────────────────────────────────
 
 """
-    plot(result::SensitivityResult)
+    plot(result::SensitivityResult; groupby = :output, show_ST = true, ST_fillalpha)
 
-Grouped bar chart of global sensitivity indices: one cluster of bars per
-`groupby` category, one bar per remaining category within each cluster. When
-total-order indices are available (`EFAST`) and `show_ST` is `true` (default),
-each bar is split into a bottom S1 segment and a top ST−S1 segment (so the
-full bar height is ST), distinguished by fill opacity.
+Plots.jl recipe: draw the sensitivity indices of `result` as a grouped bar chart.
+
+Bars are drawn in clusters, one cluster per category of `groupby` and, within a cluster, one
+bar per category of the other kind. Each bar rises to the value of `sensitivity_S1`. When the
+result has total-order indices (`EFAST`) and `show_ST` is `true`, a lighter segment from S1
+up to ST is stacked on top, so the full height of the bar is ST.
 
 # Plot attributes
-- `groupby::Symbol = :output` — `:output` clusters bars by output variable
-  (one bar per CM parameter within each cluster), `:parameter` clusters by CM
-  parameter (one bar per output within each cluster)
-- `show_ST::Bool = true` — whether to stack the ST−S1 segment on top of S1
-  when ST is available
+- `groupby::Symbol = :output` — `:output` makes one cluster per output, with one bar per CM
+  parameter; `:parameter` makes one cluster per CM parameter, with one bar per output. Any
+  other value throws an `ArgumentError`.
+- `show_ST::Bool = true` — whether to stack the segment from S1 to ST. It has no effect on a
+  `Morris` result, which has no ST.
+- `ST_fillalpha` — the opacity of the ST segments alone; it takes precedence over
+  `fillalpha`. When it is not passed, the segments take a `fillalpha` passed to `plot`, as
+  the bars do, and `0.45` otherwise.
 
-# Example
+Every other attribute passed to `plot` works as in any Plots.jl plot and takes precedence
+over the recipe's defaults: the tick labels, the axis labels, the legend position, and, per
+bar, the legend entry, the color (one per bar within a cluster, from `palette`) and the
+width. The recipe sets the series type (`:bar`), the positions of the bars and the lower end
+of each ST segment, which is the S1 value: these are the data of the chart.
+
+The S1 bars are series `1` to `n` and the ST segments series `n + 1` to `2n`, for `n` bars
+per cluster, so a row matrix with one entry per bar, such as `color = [:red :blue]`, reaches
+a bar and its ST segment alike. A `label` with `n` entries names the bars; the ST segments
+have a legend entry only when `label` has `2n` entries.
+
+# Examples
 ```julia
 using Plots
-plot(sens_result)                      # grouped by output (default)
-plot(sens_result; groupby = :parameter)
-plot(sens_result; show_ST = false)     # S1 only, no stacking
+plot(result)                        # result from runSensitivity; clusters by output
+plot(result; groupby = :parameter)  # clusters by CM parameter
+plot(result; show_ST = false)       # S1 only
+plot(result; label = ["growth rate" "capacity"], color = [:teal :orange])
+plot(result; ST_fillalpha = 0.2)    # fainter ST segments
 ```
 """
 @recipe function f(r::SensitivityResult)
@@ -39,6 +56,7 @@ plot(sens_result; show_ST = false)     # S1 only, no stacking
     # series splitting) and broke dispatch on `SensitivityResult` before this recipe ran.
     groupby = pop!(plotattributes, :groupby, :output)
     show_ST = pop!(plotattributes, :show_ST, true) && has_ST
+    ST_fillalpha = pop!(plotattributes, :ST_fillalpha, nothing)
 
     groupby in (:output, :parameter) || throw(ArgumentError(
         "groupby must be :output or :parameter, got :$groupby"
@@ -66,37 +84,51 @@ plot(sens_result; show_ST = false)     # S1 only, no stacking
     val_S1(sub, clus) = M1[clus, sub]
     val_ST(sub, clus) = MT[clus, sub]
 
+    # `:=` forces a value; `-->` gives a default that an attribute passed to `plot` replaces.
     seriestype := :bar
-    xticks     := (1:n_clusters, cluster_lbls)
-    xlabel     := groupby == :output ? "Output" : "CM Parameter"
-    ylabel     := "Sensitivity index"
-    legend     := :outertopright
+    xticks     --> (1:n_clusters, cluster_lbls)
+    xlabel     --> (groupby == :output ? "Output" : "CM Parameter")
+    ylabel     --> "Sensitivity index"
+    legend     --> :outertopright
 
     bar_width_total = 0.8
     w = bar_width_total / n_sub
+    xs(sub) = (1:n_clusters) .+ (sub - (n_sub + 1) / 2) * w
+    s1_vals(sub) = [val_S1(sub, c) for c in 1:n_clusters]
 
+    # All S1 bars first, then all ST segments: Plots.jl slices a row-matrix attribute by the
+    # index of the series, so `color = [:red :blue]` or `label = ["a" "b"]` with one entry
+    # per bar reaches bar `sub` as series `sub` and its ST segment as series `n_sub + sub`.
     for sub in 1:n_sub
-        offset  = (sub - (n_sub + 1) / 2) * w
-        xs      = (1:n_clusters) .+ offset
-        s1_vals = [val_S1(sub, c) for c in 1:n_clusters]
-        name    = n_sub > 1 ? sub_lbls[sub] : "S1"
-
         @series begin
-            bar_width   := w
-            label       := name
-            seriescolor := sub
-            (xs, s1_vals)
+            bar_width   --> w
+            label       --> (n_sub > 1 ? sub_lbls[sub] : "S1")
+            seriescolor --> sub
+            (xs(sub), s1_vals(sub))
         end
+    end
 
-        if show_ST
-            st_vals = [val_ST(sub, c) for c in 1:n_clusters]
+    if show_ST
+        # A `label` with fewer entries than series would repeat its entries on the ST segments,
+        # so the segments stay out of the legend unless `label` has one entry per series.
+        user_label = get(plotattributes, :label, nothing)
+        label_ST   = user_label isa AbstractMatrix && size(user_label, 2) >= 2 * n_sub
+        for sub in 1:n_sub
             @series begin
-                bar_width   := w
-                fillrange   := s1_vals
-                seriescolor := sub
-                fillalpha   := 0.45
-                label       := ""
-                (xs, st_vals)
+                fillrange   := s1_vals(sub)   # the segment runs from S1 up to ST
+                bar_width   --> w
+                seriescolor --> sub
+                if ST_fillalpha === nothing
+                    fillalpha --> 0.45
+                else
+                    fillalpha := ST_fillalpha
+                end
+                if label_ST
+                    label --> ""
+                else
+                    label := ""
+                end
+                (xs(sub), [val_ST(sub, c) for c in 1:n_clusters])
             end
         end
     end

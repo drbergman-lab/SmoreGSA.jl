@@ -23,8 +23,9 @@ end
 # The returned function f(u) accepts u ∈ [0,1]^n_cm and:
 #   1. Applies ICDF: θ_CM[i] = quantile(cm_prior.distributions[i], u[i])
 #   2. Interpolates SM parameter CI bounds at θ_CM using the pre-built get_bounds closure
-#   3. LHS-samples within the interpolated SM parameter CI box
-#   4. Evaluates the SM at each LHS draw and returns the average outputFn result
+#   3. Takes n_sm_samples draws of the SM parameters within the interpolated CI box
+#      (Sobol points with a random shift, via SmoreBase.sampleSMParametersInBounds)
+#   4. Evaluates the SM at each draw and returns the average outputFn result
 #
 # This mirrors the MATLAB sampleFromSMProfiles.m logic, with nearest-neighbor replaced by
 # n-linear interpolation over the CM parameter grid.
@@ -44,7 +45,8 @@ function _buildCMCallable(
     n_sm_params = length(uqResults[1].profiles)
     cond_label  = conditions[1]   # v1: first condition only
 
-    # Pre-extract CI bounds for every CM param_set; fall back to fit bounds when CI is nothing.
+    # Pre-extract CI bounds for every CM param_set; an open CI side (`nothing`) falls back to
+    # the end of the SM prior range stored in the fit result.
     lb_table = Matrix{Float64}(undef, n_cm_param_sets, n_sm_params)
     ub_table = Matrix{Float64}(undef, n_cm_param_sets, n_sm_params)
     for (k, uq) in enumerate(uqResults)
@@ -68,7 +70,7 @@ function _buildCMCallable(
         # 2. Interpolate SM parameter CI bounds at this CM parameter point
         lb, ub = get_bounds(θ_CM)
 
-        # 3. LHS sample within the SM parameter CI box — result is [n_sm_params × n_sm_samples].
+        # 3. Sample within the SM parameter CI box — result is [n_sm_params × n_sm_samples].
         # This uses a uniform distribution on [lb, ub] for each SM parameter (product measure),
         # via SmoreBase's public box sampler (a flat profile through the shared sampler internally).
         # A richer approximation would interpolate the full profile LL curve at each CM point

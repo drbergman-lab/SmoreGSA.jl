@@ -212,12 +212,64 @@ end
     @test rds[1].plotattributes[:label] == "S1"   # 1 CM param → generic "S1" label
 
     # groupby=:parameter: 2 outputs (2 subgroups) × (S1 + ST) = 4 series, each
-    # subgroup's pair spanning the single CM-parameter cluster.
+    # spanning the single CM-parameter cluster: the two S1 bars first, then the two
+    # ST segments, which start at the S1 values and have no legend entry.
     rds_p = RecipesBase.apply_recipe(Dict{Symbol,Any}(:groupby => :parameter), result)
     @test length(rds_p) == 4
     @test rds_p[1].plotattributes[:label] == "output_1"
-    @test rds_p[3].plotattributes[:label] == "output_2"
+    @test rds_p[2].plotattributes[:label] == "output_2"
+    @test [rd.plotattributes[:seriescolor] for rd in rds_p] == [1, 2, 1, 2]
+    @test all(!haskey(rd.plotattributes, :fillrange) for rd in rds_p[1:2])
+    @test rds_p[3].plotattributes[:fillrange] == rds_p[1].args[2]
+    @test rds_p[4].plotattributes[:fillrange] == rds_p[2].args[2]
+    @test all(rd.plotattributes[:label] == "" for rd in rds_p[3:4])
+    @test all(rd.plotattributes[:fillalpha] == 0.45 for rd in rds_p[3:4])
 
     # Invalid groupby throws cleanly.
     @test_throws ArgumentError RecipesBase.apply_recipe(Dict{Symbol,Any}(:groupby => :nope), result)
+
+    # Tick labels, axis labels and legend position are defaults.
+    @test rds[1].plotattributes[:xlabel] == "Output"
+    @test rds[1].plotattributes[:ylabel] == "Sensitivity index"
+    @test rds[1].plotattributes[:legend] == :outertopright
+    @test rds[1].plotattributes[:xticks] == (1:2, ["output_1", "output_2"])
+    @test rds_p[1].plotattributes[:xlabel] == "CM Parameter"
+
+    # An attribute passed by the caller wins over the recipe's default, in every series.
+    user = Dict{Symbol,Any}(:xlabel => "x", :ylabel => "S1", :legend => :topleft,
+                            :xticks => (1:2, ["early", "late"]))
+    rds_u = RecipesBase.apply_recipe(copy(user), result)
+    @test length(rds_u) == 2
+    for rd in rds_u, (k, v) in user
+        @test rd.plotattributes[k] == v
+    end
+
+    # Series attributes passed by the caller win too: colors, widths and opacity reach the
+    # S1 bars and the ST segments alike. Plots.jl slices a row matrix by series index.
+    style = Dict{Symbol,Any}(:groupby => :parameter, :seriescolor => [:red :blue],
+                             :bar_width => 0.1, :fillalpha => 0.3, :linewidth => 2)
+    rds_s = RecipesBase.apply_recipe(copy(style), result)
+    @test length(rds_s) == 4
+    for rd in rds_s, k in (:seriescolor, :bar_width, :fillalpha, :linewidth)
+        @test rd.plotattributes[k] == style[k]
+    end
+    @test rds_s[3].plotattributes[:fillrange] == rds_s[1].args[2]   # the data stay
+
+    # `ST_fillalpha` sets the opacity of the ST segments alone, over `fillalpha`.
+    rds_a = RecipesBase.apply_recipe(
+        Dict{Symbol,Any}(:groupby => :parameter, :fillalpha => 0.8, :ST_fillalpha => 0.2), result)
+    @test [rd.plotattributes[:fillalpha] for rd in rds_a] == [0.8, 0.8, 0.2, 0.2]
+    @test all(!haskey(rd.plotattributes, :ST_fillalpha) for rd in rds_a)
+
+    # A `label` with one entry per bar names the S1 bars; the ST segments keep no label.
+    rds_l = RecipesBase.apply_recipe(
+        Dict{Symbol,Any}(:groupby => :parameter, :label => ["early" "late"]), result)
+    @test all(rd.plotattributes[:label] == ["early" "late"] for rd in rds_l[1:2])
+    @test all(rd.plotattributes[:label] == "" for rd in rds_l[3:4])
+
+    # A `label` with one entry per series labels the ST segments as well.
+    four = ["early" "late" "early ST" "late ST"]
+    rds_l4 = RecipesBase.apply_recipe(
+        Dict{Symbol,Any}(:groupby => :parameter, :label => four), result)
+    @test all(rd.plotattributes[:label] == four for rd in rds_l4)
 end
