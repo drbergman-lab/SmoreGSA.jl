@@ -237,8 +237,6 @@ Both registries must be installed for any of this to resolve: General and
 - The tests build `ProfileLikelihoodResult`, `ProfileCurve` and `SMFitResult` by hand with
   positional constructors; a field change in SmoreBase.jl breaks them.
 - The test set named "nearest-neighbor exact match" tests no nearest-neighbor code.
-- `PRD.md` still describes a nearest-neighbour algorithm and a signature without
-  `interpolator`; the code and the docs site are right.
 - In the plot recipe the attribute is `groupby`, not `group`: `group` is reserved by
   Plots.jl and breaks dispatch on `SensitivityResult`.
 - The plot recipe sets every attribute with `-->` except `seriestype` and the `fillrange` of

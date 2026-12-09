@@ -40,5 +40,4 @@ What SmoreGSA.jl covers today, and what is planned next.
     (`src/sensitivity/sampling.jl`). A new method needs `_runSensitivity`, `_n_outputs`,
     `sensitivity_S1` and `sensitivity_ST` methods; see
     [Architecture](../dev/architecture.md#Adding-a-sensitivity-method). The Roadmap in
-    `README.md` lists the planned items. `PRD.md` differs from this page: its "Future" list
-    and its nearest-neighbour algorithm section do not match the code or the plans here.
+    `README.md` and the "Future" list in `PRD.md` list the planned items.
