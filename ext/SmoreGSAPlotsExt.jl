@@ -23,8 +23,9 @@ up to ST is stacked on top, so the full height of the bar is ST.
 - `show_ST::Bool = true` — whether to stack the segment from S1 to ST. It has no effect on a
   `Morris` result, which has no ST.
 
-The recipe sets the series type, the tick labels, the axis labels and the legend position;
-other Plots.jl attributes (`title`, `size`, `ylims`, …) pass through.
+The recipe sets the series type, and gives defaults for the tick labels, the axis labels and
+the legend position. Attributes passed to `plot` (`ylabel`, `legend`, `xticks`, `title`, `size`,
+`ylims`, …) take precedence over those defaults.
 
 # Examples
 ```julia
@@ -70,11 +71,12 @@ plot(result; show_ST = false)       # S1 only
     val_S1(sub, clus) = M1[clus, sub]
     val_ST(sub, clus) = MT[clus, sub]
 
+    # `-->` gives a default: an attribute the caller passes to `plot` wins.
     seriestype := :bar
-    xticks     := (1:n_clusters, cluster_lbls)
-    xlabel     := groupby == :output ? "Output" : "CM Parameter"
-    ylabel     := "Sensitivity index"
-    legend     := :outertopright
+    xticks     --> (1:n_clusters, cluster_lbls)
+    xlabel     --> (groupby == :output ? "Output" : "CM Parameter")
+    ylabel     --> "Sensitivity index"
+    legend     --> :outertopright
 
     bar_width_total = 0.8
     w = bar_width_total / n_sub

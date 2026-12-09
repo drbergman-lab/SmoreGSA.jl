@@ -220,4 +220,20 @@ end
 
     # Invalid groupby throws cleanly.
     @test_throws ArgumentError RecipesBase.apply_recipe(Dict{Symbol,Any}(:groupby => :nope), result)
+
+    # Tick labels, axis labels and legend position are defaults.
+    @test rds[1].plotattributes[:xlabel] == "Output"
+    @test rds[1].plotattributes[:ylabel] == "Sensitivity index"
+    @test rds[1].plotattributes[:legend] == :outertopright
+    @test rds[1].plotattributes[:xticks] == (1:2, ["output_1", "output_2"])
+    @test rds_p[1].plotattributes[:xlabel] == "CM Parameter"
+
+    # An attribute passed by the caller wins over the recipe's default, in every series.
+    user = Dict{Symbol,Any}(:xlabel => "x", :ylabel => "S1", :legend => :topleft,
+                            :xticks => (1:2, ["early", "late"]))
+    rds_u = RecipesBase.apply_recipe(copy(user), result)
+    @test length(rds_u) == 2
+    for rd in rds_u, (k, v) in user
+        @test rd.plotattributes[k] == v
+    end
 end
