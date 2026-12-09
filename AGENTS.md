@@ -6,7 +6,7 @@ must not break, and what looks wrong but is deliberate.
 ## Read first
 
 - [README.md](README.md) — project overview and **Roadmap** (what remains).
-- [PRD.md](PRD.md) — behavioural specification for every feature: acceptance criteria and
+- [PRD.md](PRD.md) — behavioral specification for every feature: acceptance criteria and
   edge cases.
 
 Start any feature session by reading the relevant PRD entry and the Roadmap section of
@@ -167,7 +167,7 @@ Both registries must be installed for any of this to resolve: General and
   `sensitivity_ST` returns `nothing` when the method has no total-order index. The plot
   recipe depends on both.
 - CI bounds are interpolated only for `GridCMSample` with `LinearCIInterp` (multilinear on
-  the grid). Every other combination throws. There is no nearest-neighbour code.
+  the grid). Every other combination throws. There is no nearest-neighbor code.
 - The CM prior's support must lie inside the grid; `_validatePriorVsGrid` enforces it once,
   before the analysis.
 - Only the first condition is evaluated (`conditions[1]`).
@@ -232,7 +232,7 @@ Both registries must be installed for any of this to resolve: General and
   `_evaluate`, `_times`, `_conditions`.
 - The tests build `ProfileLikelihoodResult`, `ProfileCurve` and `SMFitResult` by hand with
   positional constructors; a field change in SmoreBase.jl breaks them.
-- The test set named "nearest-neighbor exact match" tests no nearest-neighbour code.
+- The test set named "nearest-neighbor exact match" tests no nearest-neighbor code.
 - `PRD.md` still describes a nearest-neighbour algorithm and a signature without
   `interpolator`; the code and the docs site are right.
 - In the plot recipe the attribute is `groupby`, not `group`: `group` is reserved by

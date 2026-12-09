@@ -85,7 +85,7 @@ julia --project=. -e 'using Pkg; Pkg.test()'
     (`_make_uq`), so a change to the fields of those types in SmoreBase.jl breaks the tests
     even when `runSensitivity` still works. The plot recipe is tested through
     `RecipesBase.apply_recipe`, with no plotting backend loaded. The test set named
-    "nearest-neighbor exact match" tests no nearest-neighbour code: it checks that a Morris
+    "nearest-neighbor exact match" tests no nearest-neighbor code: it checks that a Morris
     run on the grid returns finite values.
 
 ## Documentation

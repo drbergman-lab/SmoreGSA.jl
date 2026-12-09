@@ -229,15 +229,15 @@ sensitivity_ST(result_morris) === nothing
 
 ## Choose the outputs
 
-Pass `outputFn` to analyse something other than the last value of each variable.
+Pass `outputFn` to analyze something other than the last value of each variable.
 
 !!! tierbrief
     `outputFn` receives the SM prediction, a matrix `[n_times × n_variables]`, and returns
     a vector with one number per output.
 
 !!! tierfull
-    Each number the function returns is analysed as a separate output and gets its own row
-    in the index matrices. The outputs are labelled `"output_1"`, `"output_2"`, … in the
+    Each number the function returns is analyzed as a separate output and gets its own row
+    in the index matrices. The outputs are labeled `"output_1"`, `"output_2"`, … in the
     order the function returns them. A function that returns a single number gives one
     output.
 

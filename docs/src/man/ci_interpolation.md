@@ -93,7 +93,7 @@ sensitivity_S1(result)
     unlimited support, the table holds an infinite value at that CM parameter set. In the
     grid cells around it, where that value has weight, the interpolated bound is infinite
     and the draws are not finite, with no error. Where its weight is zero (on the edges of
-    those cells away from it, the neighbouring CM parameter sets included), the
+    those cells away from it, the neighboring CM parameter sets included), the
     interpolation gives `0 * Inf = NaN`, and
     `SmoreBase.sampleSMParametersInBounds` throws an `ArgumentError` saying that an
     interpolated CI box may have crossed.

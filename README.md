@@ -99,4 +99,4 @@ The docs page [Status and limitations](https://drbergman-lab.github.io/SmoreGSA.
 - [ ] Use the shape of each profile when drawing SM parameters
 - [ ] A convergence check for the number of SM parameter draws
 - [ ] Parallel evaluation, over the CM parameter points the method asks for and over the SM parameter draws at each
-- [ ] Under consideration: indices for every condition, each computed separately (`runSensitivity` analyses one condition per call)
+- [ ] Under consideration: indices for every condition, each computed separately (`runSensitivity` analyzes one condition per call)

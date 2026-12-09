@@ -18,7 +18,7 @@ What SmoreGSA.jl covers today, and what is planned next.
 | CM parameter sets | A regular grid. A `ScatteredCMSample`, or a matrix whose rows are not a regular grid, throws an error | Sets that are not on a grid |
 | Interpolation of confidence interval (CI) bounds between CM parameter sets | Linear, with `LinearCIInterp()`. Any other interpolator throws an error | Other methods, radial basis functions (`RBFCIInterp`) among them |
 | CM prior | Its support lies inside the grid; a prior that leaves the grid throws an `ArgumentError`, because CI bounds are not extrapolated | Extrapolation is not planned |
-| Conditions | One per analysis: the first. To analyse another, pass `conditions = ConditionSpec("name")` with that condition's label, and run once per condition | Under consideration: indices for every condition, each computed separately, by default |
+| Conditions | One per analysis: the first. To analyze another, pass `conditions = ConditionSpec("name")` with that condition's label, and run once per condition | Under consideration: indices for every condition, each computed separately, by default |
 | Sensitivity methods | EFAST and Morris. Any other method of GlobalSensitivity.jl throws a `MethodError` | More methods, Sobol and random balance design (RBD) first |
 | Sensitivity of surrogate model (SM) output to SM parameters | Call GlobalSensitivity.jl on the SM directly | Not planned in this package |
 | SM parameter draws | Uniform inside the interpolated CI box | Draws that follow the shape of each profile |
