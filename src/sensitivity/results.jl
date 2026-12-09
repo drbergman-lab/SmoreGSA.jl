@@ -14,7 +14,7 @@ draws the indices as a bar chart.
 - `output_labels::Vector{String}` — one label per scalar output, `"output_1"`, `"output_2"`, …;
   they label the rows of the index matrices
 - `gsa_result::R` — the result object of GlobalSensitivity.jl, kept whole. For `Morris` it
-  also holds `means`, `variances` and `elementary_effects`, which have no accessor here.
+  also holds `means`, `variances` and `elementary_effects`; read them from this field.
 
 The example under [`runSensitivity`](@ref) builds a `SensitivityResult` from a real analysis.
 
@@ -33,10 +33,14 @@ julia> r.cm_parameter_names, r.output_labels
 (["cm_r", "cm_K"], ["output_1"])
 ```
 
-!!! tierdev
-    `R` is the type of the GlobalSensitivity.jl result (`GlobalSensitivity.eFASTResult` or
-    `GlobalSensitivity.MorrisResult`). The accessors and `_n_outputs` dispatch on it, so a
-    result of any other type needs its own methods of all three.
+# Extended help
+
+## Developer notes
+
+For anyone adding a sensitivity method: `R` is the type of the GlobalSensitivity.jl result
+(`GlobalSensitivity.eFASTResult` or `GlobalSensitivity.MorrisResult`). The accessors and
+`_n_outputs` dispatch on it, so a result of any other type needs its own methods of all
+three.
 """
 struct SensitivityResult{R}
     method              :: GlobalSensitivity.GSAMethod
@@ -60,12 +64,6 @@ What the numbers are depends on the method:
 
 The example under [`runSensitivity`](@ref) calls `sensitivity_S1` on a result of each method.
 
-!!! tierfull
-    For `Morris`, each CM parameter is stepped on the scale of its prior's cumulative
-    probability, from 0 to 1, not on its own scale. µ* is therefore the mean absolute change
-    in the output per unit of that scale, and the values of CM parameters with very different
-    ranges can be compared directly.
-
 # Examples
 
 A result built by hand from made-up indices (one output, two CM parameters);
@@ -81,6 +79,13 @@ julia> sensitivity_S1(r)
 1×2 Matrix{Float64}:
  0.1  0.8
 ```
+
+# Extended help
+
+For `Morris`, each CM parameter is stepped on the scale of its prior's cumulative
+probability, from 0 to 1, not on its own scale. µ* is therefore the mean absolute change in
+the output per unit of that scale, and the values of CM parameters with very different
+ranges can be compared directly.
 """
 sensitivity_S1(r::SensitivityResult{<:GlobalSensitivity.eFASTResult})  = r.gsa_result.S1
 sensitivity_S1(r::SensitivityResult{<:GlobalSensitivity.MorrisResult}) = r.gsa_result.means_star

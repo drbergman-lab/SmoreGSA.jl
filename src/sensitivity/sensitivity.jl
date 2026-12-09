@@ -39,8 +39,8 @@ each draw, and the outputs are averaged.
   vector with one number per output. Default: the value of each variable at the last time.
 - `n_sm_samples::Int = 16` — number of draws of the SM parameters at each CM parameter point.
 - `interpolator::AbstractCIInterpolator = LinearCIInterp()` — how CI bounds are interpolated
-  between CM parameter sets. `LinearCIInterp()`, multilinear interpolation on the grid, is the
-  only one implemented.
+  between CM parameter sets: `LinearCIInterp()`, multilinear interpolation on the grid. Any
+  other interpolator throws an error.
 - `rng::AbstractRNG = Random.default_rng()` — random number generator for the SM parameter
   draws. The CM parameter points that `method` chooses always come from Julia's default
   generator, so call `Random.seed!` first for a repeatable result.
@@ -93,14 +93,17 @@ julia> size(sensitivity_S1(morris)), sensitivity_ST(morris)
 ((1, 2), nothing)
 ```
 
-!!! tierdev
-    Four methods share this docstring. The two that take a matrix for `cm_sample` wrap it with
-    `SmoreBase.CMSample` and forward. The `problem` method fills in `times` and `conditions`
-    and forwards to the `sm` method, which does the work: it builds the function of the CM
-    parameters in `_buildCMCallable` (`src/sensitivity/sampling.jl`) and hands it to
-    `_runSensitivity(method, f, n_cm)`, which has one method per supported `method`.
-    `problem.prior` and `problem.loss` are not read; the SM parameter bounds come from
-    `uqResults`.
+# Extended help
+
+## Developer notes
+
+For anyone changing SmoreGSA.jl: four methods share this docstring. The two that take a
+matrix for `cm_sample` wrap it with `SmoreBase.CMSample` and forward. The `problem` method
+fills in `times` and `conditions` and forwards to the `sm` method, which does the work: it
+builds the function of the CM parameters in `_buildCMCallable`
+(`src/sensitivity/sampling.jl`) and hands it to `_runSensitivity(method, f, n_cm)`, which
+has one method per supported `method`. `problem.prior` and `problem.loss` are not read; the
+SM parameter bounds come from `uqResults`.
 """
 function runSensitivity(
     method    :: GlobalSensitivity.GSAMethod,

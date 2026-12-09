@@ -23,12 +23,16 @@ julia> EFAST(n_samples = 500, num_harmonics = 6).num_harmonics
 6
 ```
 
-!!! tierdev
-    `EFAST` is a subtype of `GlobalSensitivity.GSAMethod` that stands in for
-    `GlobalSensitivity.eFAST`. It exists because `GlobalSensitivity.gsa` needs the number of
-    samples for eFAST as a keyword (`samples`), and `GlobalSensitivity.eFAST` has no field
-    for it; `EFAST` carries both numbers in one object, so that `runSensitivity` takes every
-    method the same way. `src/sensitivity/efast.jl` unpacks it.
+# Extended help
+
+## Developer notes
+
+For anyone adding a sensitivity method: `EFAST` is a subtype of
+`GlobalSensitivity.GSAMethod` that stands in for `GlobalSensitivity.eFAST`. It exists
+because `GlobalSensitivity.gsa` needs the number of samples for eFAST as a keyword
+(`samples`), and `GlobalSensitivity.eFAST` has no field for it; `EFAST` carries both numbers
+in one object, so that `runSensitivity` takes every method the same way.
+`src/sensitivity/efast.jl` unpacks it.
 """
 struct EFAST <: GlobalSensitivity.GSAMethod
     n_samples     :: Int

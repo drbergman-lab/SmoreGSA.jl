@@ -182,6 +182,10 @@ Both registries must be installed for any of this to resolve: General and
 - Pages under `docs/src/` use tier blocks: `!!! tierbrief`, `!!! tierfull`, then the code,
   then `!!! tierdev`, always in that order within a section. No code block inside a tier
   block. The depth selector offers Code / Brief / Full / Dev.
+- Docstrings (`src/`, `ext/`) have no tier blocks: the REPL would print them literally. A
+  docstring runs signature, summary, arguments, returns, `# Examples`, then
+  `# Extended help` for longer explanations, with `## Developer notes` inside it for notes
+  addressed to people changing or extending the package.
 - Tier blocks describe the package as it is now: no dates, decisions or history.
 - The depth selector comes from DocumenterTiers.jl
   (`https://github.com/drbergman-lab/DocumenterTiers.jl`), a dependency of the docs
