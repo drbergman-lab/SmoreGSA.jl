@@ -74,12 +74,13 @@ savefig("sensitivity_by_output.svg"); nothing # hide
 
 ## Attributes of the recipe
 
-Two attributes belong to the recipe: `groupby` and `show_ST`.
+Three attributes belong to the recipe: `groupby`, `show_ST` and `ST_fillalpha`.
 
 | Attribute | Default | Meaning |
 |---|---|---|
 | `groupby` | `:output` | `:output`: one cluster per output, one bar per CM parameter. `:parameter`: one cluster per CM parameter, one bar per output. Any other value throws an `ArgumentError`. |
 | `show_ST` | `true` | Whether to stack the segment from S1 to ST. No effect on a result without ST. |
+| `ST_fillalpha` | `0.45`, or the `fillalpha` passed to `plot` | Opacity of the ST segments alone. It takes precedence over `fillalpha`. |
 
 !!! tierfull
     The recipe also gives defaults for the tick labels (the output labels or the CM
@@ -88,10 +89,6 @@ Two attributes belong to the recipe: `groupby` and `show_ST`.
     passed to `plot` takes precedence over these defaults: `xticks`, `xlabel`, `ylabel`,
     `legend`. Attributes the recipe does not set, such as `title`, `size` and `ylims`, work
     as usual.
-
-    The recipe fixes the series type, the positions and widths of the bars, the legend
-    entries and the opacity of the ST segment. Colours follow `palette`, one colour per bar
-    within a cluster.
 
     With one bar per cluster, the legend is `S1`. Otherwise it lists the names of the bars
     within a cluster.
@@ -112,13 +109,59 @@ savefig("sensitivity_s1_only.svg"); nothing # hide
 
 !!! tierdev
     The bars are placed by hand: bar `k` of `n` in a cluster sits at
-    `cluster + (k - (n + 1) / 2) * 0.8 / n`. The ST segment is a second `:bar` series with
-    `fillrange` set to the S1 values and `fillalpha = 0.45`. The `bar_position` attribute of
-    Plots.jl is not used.
+    `cluster + (k - (n + 1) / 2) * 0.8 / n`, with a default width of `0.8 / n`. The ST
+    segment is a second `:bar` series with `fillrange` set to the S1 values. The
+    `bar_position` attribute of Plots.jl is not used.
 
     The attribute is `groupby`, not `group`. Plots.jl reserves `group` for splitting series:
     RecipesPipeline.jl acts on it before any user recipe is dispatched, so
     `plot(result; group = :parameter)` throws before the recipe for `SensitivityResult` runs.
+
+## Labels, colors and opacity
+
+Pass the attributes of Plots.jl to `plot` to set the legend entries, the colors, the widths and the opacity of the bars.
+
+!!! tierbrief
+    A row matrix with one entry per bar, such as `label = ["rate" "capacity"]` or
+    `color = [:teal :orange]`, applies to each bar and to its ST segment.
+
+!!! tierfull
+    Every attribute of Plots.jl works as it does in any plot, and an attribute passed to
+    `plot` takes precedence over the recipe's defaults: `label`, `color` (or
+    `seriescolor`), `palette`, `fillalpha`, `bar_width`, `linecolor`, `linewidth` and the
+    others. The recipe sets three things itself, because they are the data of the chart:
+    the series type (`:bar`), the positions of the bars, and the lower end of each ST
+    segment, which is the S1 value.
+
+    With `n` bars per cluster, the S1 bars are series `1` to `n` and the ST segments series
+    `n + 1` to `2n`. Plots.jl repeats a row matrix that is shorter than the number of
+    series, so a matrix with `n` entries gives a bar and its ST segment the same color. A
+    `label` with `n` entries names the bars and leaves the ST segments out of the legend;
+    one with `2n` entries gives the ST segments legend entries of their own. By default the
+    colors come from `palette`, one per bar within a cluster.
+
+    `fillalpha` sets the opacity of the bars and of the ST segments; `ST_fillalpha` sets
+    the opacity of the ST segments alone.
+
+```@example plt
+plot(result; label = ["rate" "capacity"], color = [:teal :orange], ST_fillalpha = 0.25)
+savefig("sensitivity_own_style.svg"); nothing # hide
+```
+
+![The same chart with the bars named rate and capacity, in teal and orange, and fainter ST segments](sensitivity_own_style.svg)
+
+!!! tierdev
+    Every attribute in `ext/SmoreGSAPlotsExt.jl` other than `seriestype` and the
+    `fillrange` of the ST segments is set with `-->`, so a value passed to `plot` wins.
+    Plots.jl resolves aliases (`color`, `c`, `palette`, `lab`, `fa`) before the recipe
+    runs, and slices a row matrix afterwards, by the position of the series in the plot
+    call; that is why the recipe emits every S1 bar before any ST segment.
+
+    The ST segments are kept out of the legend by their label: a `label` passed with fewer
+    than `2n` columns is replaced by `""` on the ST segments. Setting `primary = false` on
+    them does not work, because the `:bar` series recipe of Plots.jl sets `primary := true`
+    on the shapes it draws. `ST_fillalpha` is removed from the attributes before any series
+    is made, so Plots.jl never sees it.
 
 ## A Morris result
 
@@ -150,7 +193,7 @@ Build the chart yourself from the accessors when you use another plotting packag
     Everything the recipe draws is public: two matrices and two vectors of labels.
 
 !!! tierfull
-    There is no recipe for Makie.jl. The four values below are what a bar chart needs:
+    The four values below are what a bar chart needs, in Makie.jl or any other package:
     `S1[j, i]` and `ST[j, i]` belong to output `outputs[j]` and CM parameter
     `parameters[i]`, and `ST` is `nothing` for a Morris result.
 

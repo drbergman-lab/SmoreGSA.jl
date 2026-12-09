@@ -241,3 +241,9 @@ Both registries must be installed for any of this to resolve: General and
   `interpolator`; the code and the docs site are right.
 - In the plot recipe the attribute is `groupby`, not `group`: `group` is reserved by
   Plots.jl and breaks dispatch on `SensitivityResult`.
+- The plot recipe sets every attribute with `-->` except `seriestype` and the `fillrange` of
+  the ST segments, and emits all S1 bars before any ST segment. Plots.jl slices a row-matrix
+  attribute such as `color = [:red :blue]` by the position of the series, so that order is
+  what gives a bar and its ST segment the same entry. The ST segments are kept out of the
+  legend by setting their `label` to `""`; `primary = false` would not work, because
+  Plots.jl's `:bar` series recipe sets `primary := true`.
