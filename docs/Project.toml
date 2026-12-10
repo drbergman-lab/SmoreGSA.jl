@@ -10,3 +10,4 @@ SmoreGSA = "2c631fec-d58f-4fb9-82f2-11ad836cc5aa"
 [compat]
 Documenter = "1.17.0"
 DocumenterTiers = "0.1"
+SmoreGSA = "0.5"
