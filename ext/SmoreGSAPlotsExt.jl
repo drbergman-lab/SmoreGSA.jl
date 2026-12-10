@@ -7,7 +7,7 @@ using RecipesBase
 # ── SensitivityResult recipe ──────────────────────────────────────────────────
 
 """
-    plot(result::SensitivityResult; groupby = :output, show_ST = true, ST_fillalpha)
+    plot(result::SensitivityResult; groupby = :output, show_ST = true)
 
 Plots.jl recipe: draw the sensitivity indices of `result` as a grouped bar chart.
 
@@ -22,9 +22,6 @@ up to ST is stacked on top, so the full height of the bar is ST.
   other value throws an `ArgumentError`.
 - `show_ST::Bool = true` — whether to stack the segment from S1 to ST. It has no effect on a
   `Morris` result, which has no ST.
-- `ST_fillalpha` — the opacity of the ST segments alone; it takes precedence over
-  `fillalpha`. When it is not passed, the segments take a `fillalpha` passed to `plot`, as
-  the bars do, and `0.45` otherwise.
 
 Every other attribute passed to `plot` works as in any Plots.jl plot and takes precedence
 over the recipe's defaults: the tick labels, the axis labels, the legend position, and, per
@@ -37,6 +34,12 @@ per cluster, so a row matrix with one entry per bar, such as `color = [:red :blu
 a bar and its ST segment alike. A `label` with `n` entries names the bars; the ST segments
 have a legend entry only when `label` has `2n` entries.
 
+`fillalpha` sets the opacity. A single value applies to the bars and the ST segments alike.
+A row matrix with `2n` entries gives the bars the first `n` and the ST segments the last `n`:
+`fillalpha = [fill(1.0, 1, n) fill(0.3, 1, n)]` draws solid bars with faint segments. Here
+`n` is the number of CM parameters for `groupby = :output` and the number of outputs for
+`groupby = :parameter`. Without `fillalpha`, the ST segments have an opacity of `0.45`.
+
 # Examples
 ```julia
 using Plots
@@ -44,7 +47,7 @@ plot(result)                        # result from runSensitivity; clusters by ou
 plot(result; groupby = :parameter)  # clusters by CM parameter
 plot(result; show_ST = false)       # S1 only
 plot(result; label = ["growth rate" "capacity"], color = [:teal :orange])
-plot(result; ST_fillalpha = 0.2)    # fainter ST segments
+plot(result; fillalpha = [1.0 1.0 0.2 0.2])  # 2 bars per cluster: fainter ST segments
 ```
 """
 @recipe function f(r::SensitivityResult)
@@ -56,7 +59,6 @@ plot(result; ST_fillalpha = 0.2)    # fainter ST segments
     # series splitting) and broke dispatch on `SensitivityResult` before this recipe ran.
     groupby = pop!(plotattributes, :groupby, :output)
     show_ST = pop!(plotattributes, :show_ST, true) && has_ST
-    ST_fillalpha = pop!(plotattributes, :ST_fillalpha, nothing)
 
     groupby in (:output, :parameter) || throw(ArgumentError(
         "groupby must be :output or :parameter, got :$groupby"
@@ -118,11 +120,7 @@ plot(result; ST_fillalpha = 0.2)    # fainter ST segments
                 fillrange   := s1_vals(sub)   # the segment runs from S1 up to ST
                 bar_width   --> w
                 seriescolor --> sub
-                if ST_fillalpha === nothing
-                    fillalpha --> 0.45
-                else
-                    fillalpha := ST_fillalpha
-                end
+                fillalpha   --> 0.45
                 if label_ST
                     label --> ""
                 else

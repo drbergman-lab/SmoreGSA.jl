@@ -74,13 +74,12 @@ savefig("sensitivity_by_output.svg"); nothing # hide
 
 ## Attributes of the recipe
 
-Three attributes belong to the recipe: `groupby`, `show_ST` and `ST_fillalpha`.
+Two attributes belong to the recipe: `groupby` and `show_ST`.
 
 | Attribute | Default | Meaning |
 |---|---|---|
 | `groupby` | `:output` | `:output`: one cluster per output, one bar per CM parameter. `:parameter`: one cluster per CM parameter, one bar per output. Any other value throws an `ArgumentError`. |
 | `show_ST` | `true` | Whether to stack the segment from S1 to ST. No effect on a result without ST. |
-| `ST_fillalpha` | the `fillalpha` passed to `plot`, else `0.45` | Opacity of the ST segments alone. It takes precedence over `fillalpha`. |
 
 !!! tierfull
     The recipe also gives defaults for the tick labels (the output labels or the CM
@@ -123,7 +122,9 @@ Pass the attributes of Plots.jl to `plot` to set the legend entries, the colors,
 
 !!! tierbrief
     A row matrix with one entry per bar, such as `label = ["rate" "capacity"]` or
-    `color = [:teal :orange]`, applies to each bar and to its ST segment.
+    `color = [:teal :orange]`, applies to each bar and to its ST segment. For `fillalpha`,
+    a row matrix with the values for the bars followed by the values for the ST segments,
+    such as `[1.0 1.0 0.25 0.25]` for two bars per cluster, sets the two apart.
 
 !!! tierfull
     The attributes of Plots.jl work as they do in any plot, and an attribute passed to
@@ -140,11 +141,21 @@ Pass the attributes of Plots.jl to `plot` to set the legend entries, the colors,
     one with `2n` entries gives the ST segments legend entries of their own. By default the
     colors come from `palette`, one per bar within a cluster.
 
-    `fillalpha` sets the opacity of the bars and of the ST segments; `ST_fillalpha` sets
-    the opacity of the ST segments alone.
+    `fillalpha` follows the same rule. A single value applies to the bars and the ST
+    segments alike. A row matrix with `2n` entries gives the bars the first `n` entries and
+    the ST segments the last `n`: `fillalpha = [fill(1.0, 1, n) fill(0.25, 1, n)]` draws
+    solid bars with faint segments. Here `n` is the number of CM parameters for
+    `groupby = :output` and the number of outputs for `groupby = :parameter`. Without ST
+    segments, for a Morris result or with `show_ST = false`, the bars take the first `n`
+    entries. Without `fillalpha`, the bars are opaque and the ST segments have an opacity of
+    `0.45`.
+
+    The result on this page has two CM parameters, so the example below, which clusters by
+    output, passes four entries.
 
 ```@example plt
-plot(result; label = ["rate" "capacity"], color = [:teal :orange], ST_fillalpha = 0.25)
+plot(result; label = ["rate" "capacity"], color = [:teal :orange],
+     fillalpha = [1.0 1.0 0.25 0.25])
 savefig("sensitivity_own_style.svg"); nothing # hide
 ```
 
@@ -152,17 +163,21 @@ savefig("sensitivity_own_style.svg"); nothing # hide
 
 !!! tierdev
     In `ext/SmoreGSAPlotsExt.jl`, `seriestype` and the `fillrange` of the ST segments are
-    set with `:=`. So are two attributes of the ST segments that follow from what the caller
-    passed: `fillalpha`, when `ST_fillalpha` is given, and `label = ""`, as described below.
-    Every other attribute is set with `-->`, so a value passed to `plot` wins. Plots.jl resolves aliases (`color`, `c`, `palette`, `lab`, `fa`) before the recipe
-    runs, and slices a row matrix afterwards, by the position of the series in the plot
-    call; that is why the recipe emits every S1 bar before any ST segment.
+    set with `:=`. So is `label = ""` on the ST segments when the caller's `label` has fewer
+    than `2n` entries, as described below. Every other attribute is set with `-->`, so a
+    value passed to `plot` wins, `fillalpha` included. Plots.jl resolves aliases (`color`,
+    `c`, `lab`, `fa`) before the recipe runs, and slices a row matrix afterwards, by the
+    position of the series in the plot call; that is why the recipe emits every S1 bar
+    before any ST segment.
 
     The ST segments are kept out of the legend by their label: a `label` passed with fewer
     than `2n` columns is replaced by `""` on the ST segments. Setting `primary = false` on
     them does not work, because the `:bar` series recipe of Plots.jl sets `primary := true`
-    on the shapes it draws. `ST_fillalpha` is removed from the attributes before any series
-    is made, so Plots.jl never sees it.
+    on the shapes it draws.
+
+    `fillalpha` has no recipe-specific form. A row matrix with two entries, one for the bars
+    and one for the ST segments, would mean the same as a matrix with one entry per bar when
+    there are two bars per cluster, so the recipe leaves the slicing to Plots.jl.
 
 ## A Morris result
 
