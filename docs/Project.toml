@@ -8,6 +8,7 @@ SmoreBase = "5c232813-7b28-4e6f-a96c-e027eca8fd3b"
 SmoreGSA = "2c631fec-d58f-4fb9-82f2-11ad836cc5aa"
 
 [compat]
+Distributions = "0.25"
 Documenter = "1.17.0"
 DocumenterTiers = "0.1"
 Plots = "1"
