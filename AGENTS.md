@@ -240,10 +240,12 @@ Both registries must be installed for any of this to resolve: General and
 - In the plot recipe the attribute is `groupby`, not `group`: `group` is reserved by
   Plots.jl and breaks dispatch on `SensitivityResult`.
 - The plot recipe sets every attribute with `-->` except `seriestype` and the `fillrange` of
-  the ST segments, plus, on the ST segments, `fillalpha` when `ST_fillalpha` is passed and
-  `label = ""` unless the caller's `label` is a matrix with at least `2n` columns. It emits all S1 bars before any ST
-  segment. Plots.jl slices a row-matrix
-  attribute such as `color = [:red :blue]` by the position of the series, so that order is
-  what gives a bar and its ST segment the same entry. The ST segments are kept out of the
+  the ST segments, plus `label = ""` on the ST segments unless the caller's `label` is a
+  matrix with at least `2n` columns. It emits all S1 bars before any ST segment. Plots.jl
+  slices a row-matrix attribute such as `color = [:red :blue]` by the position of the
+  series, so that order is what gives a bar and its ST segment the same entry, and what
+  makes the documented `fillalpha` rule work: a row matrix with `2n` entries gives the bars
+  the first `n` and the ST segments the last `n`. The ST segments' `fillalpha` of `0.45` is
+  a `-->` default. The ST segments are kept out of the
   legend by setting their `label` to `""`; `primary = false` would not work, because
   Plots.jl's `:bar` series recipe sets `primary := true`.

@@ -92,15 +92,14 @@ There is **no Makie extension** — mirrors the SmoreBase decision (see SmoreBas
 **Custom attributes:**
 - `groupby::Symbol = :output` — `:output` clusters by output variable (bars within a cluster = CM parameters); `:parameter` clusters by CM parameter (bars within a cluster = outputs)
 - `show_ST::Bool = true` — whether to stack the ST−S1 segment on top of S1 when ST is available
-- `ST_fillalpha` — opacity of the ST−S1 segments alone, over `fillalpha`; when not given, the segments take the `fillalpha` passed to `plot`, or 0.45
 
-**User attributes:** the recipe forces only `seriestype = :bar`, the x positions of the bars and the `fillrange` of the ST−S1 segments (the S1 values), which are the data of the chart. Every other attribute is a default that an attribute passed to `plot` replaces: tick labels, axis labels, legend position, and per bar the label, color (palette index of the bar within its cluster) and width. All S1 series come first (series `1..n` for `n` bars per cluster), then all ST−S1 series (`n+1..2n`), so a row-matrix attribute with `n` entries, which Plots.jl slices by series index, gives a bar and its segment the same value. The ST−S1 segments have no legend entry unless `label` has `2n` entries.
+**User attributes:** the recipe forces only `seriestype = :bar`, the x positions of the bars and the `fillrange` of the ST−S1 segments (the S1 values), which are the data of the chart. Every other attribute is a default that an attribute passed to `plot` replaces: tick labels, axis labels, legend position, and per bar the label, color (palette index of the bar within its cluster) and width. All S1 series come first (series `1..n` for `n` bars per cluster), then all ST−S1 series (`n+1..2n`), so a row-matrix attribute with `n` entries, which Plots.jl slices by series index, gives a bar and its segment the same value. The ST−S1 segments have no legend entry unless `label` has `2n` entries. `fillalpha` follows the same slicing: a scalar applies to bars and segments alike; a row matrix with `2n` entries gives the bars the first `n` and the segments the last `n` (`n` = number of CM parameters for `groupby = :output`, number of outputs for `groupby = :parameter`). Without `fillalpha` the bars take the Plots.jl default and the segments 0.45.
 
 **Implementation note:** Plots.jl's `bar_position` attribute is not actually wired up for the GR backend in the installed version (present in the attribute table, absent from any drawing code) — grouping and stacking are done manually: bar x-positions are offset per subgroup within each cluster (dodge), and the ST segment is drawn as a second `:bar` series with `fillrange := s1_vals` (the bar recipe's "bottom" attribute, default 0), producing the stacked look without relying on `bar_position`.
 
 **Testing:**
 - `RecipesBase.apply_recipe(Dict{Symbol,Any}(), sens_result)` returns non-empty results; series counts, order and labels checked for both `groupby` modes
-- User attributes (`xlabel`, `ylabel`, `legend`, `xticks`, `seriescolor`, `bar_width`, `fillalpha`, `linewidth`, `label`, `ST_fillalpha`) reach the series
+- User attributes (`xlabel`, `ylabel`, `legend`, `xticks`, `seriescolor`, `bar_width`, `fillalpha`, `linewidth`, `label`) reach the series; a `2n`-entry `fillalpha` row matrix, sliced by series position as Plots.jl does, gives the bars the first `n` entries and the ST segments the last `n`, for both `groupby` modes, with `show_ST = false` and for Morris
 - Verified visually via GR-rendered PNGs (grouping and stacking both confirmed by inspection, not just series counts)
 
 **Acceptance criteria:**
@@ -108,6 +107,7 @@ There is **no Makie extension** — mirrors the SmoreBase decision (see SmoreBas
 - `plot(sens_result; groupby = :parameter)` clusters by CM parameter instead, with output bars dodged within each cluster.
 - Loading SmoreGSA without any plotting backend does not error.
 - `plot(sens_result; label = ["a" "b"], color = [:red :blue])` names and colors each bar and its ST−S1 segment alike, with one legend entry per bar.
+- `plot(sens_result; fillalpha = [1.0 1.0 0.3 0.3])`, with two bars per cluster, draws opaque bars and ST−S1 segments at 0.3.
 - `docs/src/ext/plotting.md` documents the Plots recipe and shows how to build the chart from the public accessors with another plotting package.
 
 ---
