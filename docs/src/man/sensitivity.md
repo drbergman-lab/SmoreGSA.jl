@@ -51,8 +51,9 @@ Build the inputs with SmoreBase.jl: the fitted problem and one profile-likelihoo
     rows of `cm_sample.params`; when a `GridCMSample` is built from one vector per CM
     parameter, as here, the first CM parameter varies fastest. `quantifyUncertainty` without
     an index profiles every CM parameter set and returns the results in that same order.
-    And the SM prior range (`sm_prior`) is where an open CI side is cut off, so it should be
-    a range you are willing to sample from.
+    And the profiled range, which is the SM prior range (`sm_prior`) unless
+    `ProfileLikelihood` was given `bounds`, is where an open CI side is cut off, so it should
+    be a range you are willing to sample from.
 
     These steps are documented in SmoreBase.jl:
     [data](https://drbergman-lab.github.io/SmoreBase.jl/stable/man/data/),

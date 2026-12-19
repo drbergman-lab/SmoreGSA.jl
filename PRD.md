@@ -40,7 +40,7 @@
   - **Breaking change:** argument order changes (`method` now leads); previously `runSensitivity(sm_or_problem, uqResults, cm_params, cm_prior, method; ...)`.
 - **Algorithm:** For each CM parameter vector `θ` that the GSA algorithm requires:
   1. Apply inverse-CDF to unit-cube input `u`: `θ_CM[i] = quantile(cm_prior.distributions[i], u[i])`
-  2. Interpolate the CI bounds of every SM parameter at `θ_CM` from the CM parameter sets, multilinearly on the grid (`LinearCIInterp`); the interpolant is built once, before the analysis, from tables of the profile likelihood CI bounds, where an open CI side (`nothing`) takes the end of the SM prior range stored in the fit result
+  2. Interpolate the CI bounds of every SM parameter at `θ_CM` from the CM parameter sets, multilinearly on the grid (`LinearCIInterp`); the interpolant is built once, before the analysis, from tables of the profile likelihood CI bounds, where an open CI side (`nothing`) takes the end of the profiled range on that side (the first or last profile value: `ProfileLikelihood`'s `bounds` when given, the SM prior range otherwise), as in SmoreFit.jl
   3. Draw `n_sm_samples` SM parameter vectors uniformly within the interpolated box (Sobol points with a random shift, `SmoreBase.sampleSMParametersInBounds`)
   4. Evaluate the SM at each draw, for the first condition; return the mean `outputFn` result
 - `GlobalSensitivity.gsa` is called with `[[0, 1] for each CM param]` as bounds (ICDF is inside the callable).
@@ -59,7 +59,8 @@
 - `runSensitivity(Morris(num_trajectory=10), sm, uqResults, cm_sample, cm_prior; times=t)` returns `SensitivityResult` with `sensitivity_ST(result) === nothing`.
 - `runSensitivity(EFAST(n_samples=100), problem, uqResults, cm_sample, cm_prior)` (no explicit `times`) returns the same result as the `sm`-first form when `problem.data` carries the same time grid.
 - Calling the `problem`-first form when `problem.data` has no time axis throws `ArgumentError`.
-- When a profile CI bound is `nothing`, the implementation falls back to the fit bounds without error.
+- When a profile CI bound is `nothing`, the implementation falls back to the end of the profiled range without error.
+- When `length(cm_prior.distributions)` differs from the number of CM parameters in `cm_sample` (columns of its `params`), `runSensitivity` throws `ArgumentError`.
 - Custom `outputFn` returning a length-2 vector produces `size(sensitivity_S1(result)) == (2, n_cm_params)`.
 
 **Future (not in v1):**

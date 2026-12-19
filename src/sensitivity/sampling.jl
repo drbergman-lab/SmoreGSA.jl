@@ -1,5 +1,36 @@
 _defaultOutputFn(pred::AbstractMatrix) = vec(pred[end, :])
 
+# CI-bound tables `[n_cm_param_sets × n_sm_params]` for every CM parameter set. An open CI
+# side (`nothing`) takes the end of the range that was profiled on that side, the first or
+# last profile value. That is the `bounds` of `ProfileLikelihood` when given, and the SM prior
+# range otherwise; SmoreFit.jl fills open sides the same way.
+function _ciBoundTables(uqResults::Vector{<:ProfileLikelihoodResult})
+    n_cm_param_sets = length(uqResults)
+    n_sm_params     = length(uqResults[1].profiles)
+    lb_table = Matrix{Float64}(undef, n_cm_param_sets, n_sm_params)
+    ub_table = Matrix{Float64}(undef, n_cm_param_sets, n_sm_params)
+    for (k, uq) in enumerate(uqResults)
+        for (i, pc) in enumerate(uq.profiles)
+            lb_table[k, i] = something(pc.ci_lower, first(pc.profile_values))
+            ub_table[k, i] = something(pc.ci_upper, last(pc.profile_values))
+        end
+    end
+    return lb_table, ub_table
+end
+
+# Check that the CM prior has one distribution per CM parameter of the sample. A custom
+# `AbstractCMSample` without a `params` matrix is not checked.
+function _validatePriorVsSample(cm_sample::AbstractCMSample, cm_prior::ParameterPrior)
+    hasproperty(cm_sample, :params) || return nothing
+    n_sample = size(cm_sample.params, 2)
+    n_prior  = length(cm_prior.distributions)
+    n_sample == n_prior || throw(ArgumentError(
+        "cm_prior has $n_prior distribution(s) but cm_sample has $n_sample CM parameter(s) " *
+        "(columns of its params); give one prior distribution per CM parameter"
+    ))
+    return nothing
+end
+
 # Validate that each CM prior distribution's support fits within the corresponding grid axis.
 # Called once at _buildCMCallable time so no per-sample check is needed inside get_bounds.
 _validatePriorVsGrid(::AbstractCMSample, ::ParameterPrior) = nothing
@@ -41,22 +72,9 @@ function _buildCMCallable(
     rng          :: AbstractRNG,
     interp       :: AbstractCIInterpolator,
 )
-    n_cm_param_sets   = length(uqResults)
-    n_sm_params = length(uqResults[1].profiles)
     cond_label  = conditions[1]   # v1: first condition only
 
-    # Pre-extract CI bounds for every CM param_set; an open CI side (`nothing`) falls back to
-    # the end of the SM prior range stored in the fit result.
-    lb_table = Matrix{Float64}(undef, n_cm_param_sets, n_sm_params)
-    ub_table = Matrix{Float64}(undef, n_cm_param_sets, n_sm_params)
-    for (k, uq) in enumerate(uqResults)
-        prior_lb = [minimum(d) for d in uq.fit_result.prior.distributions]
-        prior_ub = [maximum(d) for d in uq.fit_result.prior.distributions]
-        for (i, pc) in enumerate(uq.profiles)
-            lb_table[k, i] = something(pc.ci_lower, prior_lb[i])
-            ub_table[k, i] = something(pc.ci_upper, prior_ub[i])
-        end
-    end
+    lb_table, ub_table = _ciBoundTables(uqResults)
 
     # Validate that the CM prior support lies within the CM parameter grid, then build
     # the bounds interpolant once; it is reused for every GSA sample point.
