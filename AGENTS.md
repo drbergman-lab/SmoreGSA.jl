@@ -122,7 +122,7 @@ Exports (`src/SmoreGSA.jl`): `runSensitivity`, `EFAST`, `SensitivityResult`,
 |---|---|
 | `src/SmoreGSA.jl` | module, includes, exports |
 | `src/sensitivity/sensitivity.jl` | `runSensitivity` (four methods; the SM + `AbstractCMSample` one does the work) |
-| `src/sensitivity/sampling.jl` | `_buildCMCallable` (the function GlobalSensitivity.jl calls), `_validatePriorVsGrid`, `_defaultOutputFn` |
+| `src/sensitivity/sampling.jl` | `_buildCMCallable` (the function GlobalSensitivity.jl calls), `_ciBoundTables`, `_defaultOutputFn` |
 | `src/sensitivity/methods.jl` | `EFAST` |
 | `src/sensitivity/efast.jl`, `src/sensitivity/morris.jl` | `_runSensitivity` for each method |
 | `src/sensitivity/results.jl` | `SensitivityResult`, `sensitivity_S1`, `sensitivity_ST`, `_n_outputs` |
@@ -168,8 +168,8 @@ Both registries must be installed for any of this to resolve: General and
   recipe depends on both.
 - CI bounds are interpolated only for `GridCMSample` with `LinearCIInterp` (multilinear on
   the grid). Every other combination throws. There is no nearest-neighbor code.
-- The CM prior's support must lie inside the grid; `_validatePriorVsGrid` enforces it once,
-  before the analysis.
+- The CM prior's support must lie inside the grid; `SmoreBase.validateCMPrior` enforces it once,
+  before the analysis, together with one distribution per CM parameter.
 - Only the first condition is evaluated (`conditions[1]`).
 - Plots.jl and Makie.jl are not dependencies. RecipesBase.jl is a weak dependency. There is
   no Makie.jl extension, and one is not to be added: Makie.jl users build the bar chart

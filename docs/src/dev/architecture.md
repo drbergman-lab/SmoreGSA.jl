@@ -14,7 +14,7 @@ Seven source files, one extension, one test file.
 |---|---|
 | `src/SmoreGSA.jl` | The module: `include`s, the `export` lines, and the re-export of `GlobalSensitivity.Morris` |
 | `src/sensitivity/sensitivity.jl` | `runSensitivity`, four methods; the one that takes an SM and an `AbstractCMSample` does the work |
-| `src/sensitivity/sampling.jl` | `_buildCMCallable`, which builds the function of the CM parameters that GlobalSensitivity.jl calls; `_validatePriorVsGrid`; `_defaultOutputFn` |
+| `src/sensitivity/sampling.jl` | `_buildCMCallable`, which builds the function of the CM parameters that GlobalSensitivity.jl calls; `_ciBoundTables`; `_defaultOutputFn` |
 | `src/sensitivity/methods.jl` | The `EFAST` type |
 | `src/sensitivity/efast.jl` | `_runSensitivity(::EFAST, f, n_cm)` |
 | `src/sensitivity/morris.jl` | `_runSensitivity(::GlobalSensitivity.Morris, f, n_cm)` |
@@ -34,10 +34,9 @@ Seven source files, one extension, one test file.
 Follow `runSensitivity(EFAST(n_samples = 200), problem, uq, cm_sample, cm_prior)` from the call to the result.
 
 1. `src/sensitivity/sensitivity.jl`, the `SMFitProblem` method: reads `times` and `conditions` from `problem.data` through `SmoreBase._times` and `SmoreBase._conditions`, throws if there are no times, and forwards `problem.sm`.
-2. Same file, the SM method: checks that `cm_prior` has one distribution per CM parameter of `cm_sample` (`_validatePriorVsSample`), sets `n_cm = length(cm_prior.distributions)`, then calls `_buildCMCallable`.
+2. Same file, the SM method: checks `cm_prior` against `cm_sample` with `SmoreBase.validateCMPrior` (one distribution per CM parameter, and for a grid, support within it), sets `n_cm = length(cm_prior.distributions)`, then calls `_buildCMCallable`.
 3. `src/sensitivity/sampling.jl`, `_buildCMCallable`:
-   - fills `lb_table` and `ub_table`, `[n_cm_param_sets × n_sm_params]`, from `uq[k].profiles[i].ci_lower` and `.ci_upper`; an open side (`nothing`) takes the end of the profiled range, `first`/`last` of `uq[k].profiles[i].profile_values` (`_ciBoundTables`);
-   - calls `_validatePriorVsGrid(cm_sample, cm_prior)`;
+   - fills `lb_table` and `ub_table`, `[n_cm_param_sets × n_sm_params]`, from `uq[k].profiles[i].ci_lower` and `.ci_upper`; row `k` is `SmoreBase.ciBox(uq[k])`, so an open side (`nothing`) takes the end of the profiled range (`_ciBoundTables`);
    - calls `SmoreBase._buildBoundsInterpolant(cm_sample, lb_table, ub_table, interpolator)` once;
    - returns the closure `f(u)`.
 4. `src/sensitivity/efast.jl`: `GlobalSensitivity.gsa(f, eFAST(...), [[0.0, 1.0], ...]; samples = n_samples)`.
@@ -62,7 +61,7 @@ What the rest of the code, the plot recipe and the other packages of the Smore.j
 - **`uqResults[k]` belongs to row `k` of `cm_sample.params`.** Nothing checks the pairing. A wrong order gives wrong numbers without an error.
 - **Index matrices are `[n_outputs × n_cm_params]` for every method.** The accessors document that layout and `ext/SmoreGSAPlotsExt.jl` assumes it.
 - **`sensitivity_ST` returns `nothing` when the method has no total-order index.** The recipe tests `ST !== nothing` to decide whether to stack.
-- **The grid check happens before the analysis.** `_validatePriorVsGrid` runs once in `_buildCMCallable`, so `get_bounds` is never asked for a point outside the grid and needs no check of its own.
+- **The grid check happens before the analysis.** `SmoreBase.validateCMPrior` runs once in `runSensitivity`, so `get_bounds` is never asked for a point outside the grid and needs no check of its own.
 - **Four SmoreBase.jl functions used here are internal there:** `_buildBoundsInterpolant`, `_evaluate`, `_times`, `_conditions`. A change to any of them in SmoreBase.jl breaks this package. The `[compat]` entry `SmoreBase = "0.5"` in `Project.toml` guards only against a new minor version; a 0.5.x patch release can still change these functions, and the test suite is what catches it.
 - **Plots.jl is not a dependency.** RecipesBase.jl is a weak dependency and the recipe lives in the extension. There is no Makie.jl extension and one is not to be added; [Plotting](../ext/plotting.md#Without-Plots.jl) shows how to build the chart from the accessors.
 - **No model-specific code.** Worked examples belong to SmoreExamples.jl.

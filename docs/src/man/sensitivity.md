@@ -123,10 +123,9 @@ cm_prior_normal = ParameterPrior(
 ```
 
 !!! tierdev
-    The check is `_validatePriorVsGrid` in `src/sensitivity/sampling.jl`. It compares
-    `minimum(dist)` and `maximum(dist)` with the first and last value of each grid axis, once,
-    before the analysis starts. The number of CM parameters is taken from
-    `length(cm_prior.distributions)` and is not compared with the number of columns of
+    The check is `validateCMPrior` from SmoreBase.jl, called once before the analysis
+    starts. It compares `minimum(dist)` and `maximum(dist)` with the first and last value of
+    each grid axis, and also checks that `cm_prior` has one distribution per column of
     `cm_sample.params`.
 
 ## Run EFAST
