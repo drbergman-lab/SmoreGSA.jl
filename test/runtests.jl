@@ -120,6 +120,32 @@ end
     @test size(sensitivity_S1(result)) == (1, 1)
 end
 
+@testset "open CI side takes the end of the profiled range" begin
+    # Prior range [0, 5] for both SM parameters, but the profile of `b` swept only [1, 3]
+    # (as with `ProfileLikelihood(bounds = ...)`), and both of its CI sides are open.
+    prior  = ParameterPrior([0.0, 0.0], [5.0, 5.0]; names=["a", "b"])
+    params = [2.0 2.0]
+    fit    = SMFitResult(params, [0.0], params, prior, BitVector([true]), Any[nothing])
+    pc_a   = ProfileCurve(1, "a", collect(range(0.0, 5.0, 20)), zeros(20), zeros(20, 2),
+                          1.5, 2.5, -1.92, 0.0)
+    pc_b   = ProfileCurve(2, "b", collect(range(1.0, 3.0, 20)), zeros(20), zeros(20, 2),
+                          nothing, nothing, -1.92, 0.0)
+    uq     = ProfileLikelihoodResult([pc_a, pc_b], fit, _t, ProfileLikelihood(n_points = 20))
+
+    lb_table, ub_table = SmoreGSA._ciBoundTables([uq, uq])
+    @test size(lb_table) == (2, 2)
+    @test lb_table[:, 1] == [1.5, 1.5] && ub_table[:, 1] == [2.5, 2.5]
+    @test lb_table[:, 2] == [1.0, 1.0] && ub_table[:, 2] == [3.0, 3.0]
+end
+
+@testset "cm_prior must have one distribution per CM parameter" begin
+    two_params = ParameterPrior([1.0, 0.0], [5.0, 1.0]; names=["cm_param_1", "cm_param_2"])
+    @test_throws ArgumentError runSensitivity(
+        Morris(num_trajectory=5), _sm, _uq_list, _cm_sample, two_params; times = _t)
+    @test_throws ArgumentError runSensitivity(
+        Morris(num_trajectory=5), _sm, _uq_list, ScatteredCMSample(_cm_vals), two_params; times = _t)
+end
+
 # ── nearest-neighbor exact match ───────────────────────────────────────────────
 
 @testset "nearest-neighbor exact match" begin

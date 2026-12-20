@@ -34,9 +34,9 @@ Seven source files, one extension, one test file.
 Follow `runSensitivity(EFAST(n_samples = 200), problem, uq, cm_sample, cm_prior)` from the call to the result.
 
 1. `src/sensitivity/sensitivity.jl`, the `SMFitProblem` method: reads `times` and `conditions` from `problem.data` through `SmoreBase._times` and `SmoreBase._conditions`, throws if there are no times, and forwards `problem.sm`.
-2. Same file, the SM method: `n_cm = length(cm_prior.distributions)`, then `_buildCMCallable`.
+2. Same file, the SM method: checks that `cm_prior` has one distribution per CM parameter of `cm_sample` (`_validatePriorVsSample`), sets `n_cm = length(cm_prior.distributions)`, then calls `_buildCMCallable`.
 3. `src/sensitivity/sampling.jl`, `_buildCMCallable`:
-   - fills `lb_table` and `ub_table`, `[n_cm_param_sets × n_sm_params]`, from `uq[k].profiles[i].ci_lower` and `.ci_upper`; an open side (`nothing`) takes the end of the SM prior range in `uq[k].fit_result.prior`;
+   - fills `lb_table` and `ub_table`, `[n_cm_param_sets × n_sm_params]`, from `uq[k].profiles[i].ci_lower` and `.ci_upper`; an open side (`nothing`) takes the end of the profiled range, `first`/`last` of `uq[k].profiles[i].profile_values` (`_ciBoundTables`);
    - calls `_validatePriorVsGrid(cm_sample, cm_prior)`;
    - calls `SmoreBase._buildBoundsInterpolant(cm_sample, lb_table, ub_table, interpolator)` once;
    - returns the closure `f(u)`.

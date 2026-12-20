@@ -23,8 +23,9 @@ Between CM parameter sets, the confidence interval (CI) bounds of each surrogate
     uniformly inside it. The two ends of each CI are carried across the grid; draws that
     follow the shape of each profile between them are planned.
 
-    A CI side that is open has no bound to interpolate. The end of the SM prior range on
-    that side is used in its place, at that CM parameter set.
+    A CI side that is open has no bound to interpolate. The end of the profiled range on
+    that side is used in its place, at that CM parameter set: the `bounds` of
+    `ProfileLikelihood` when they were given, and the SM prior range otherwise.
 
     The interpolator types and the interpolation itself belong to SmoreBase.jl; see
     [CI-bound interpolation in SmoreBase.jl](https://drbergman-lab.github.io/SmoreBase.jl/stable/man/ci_interpolation/).
@@ -87,15 +88,10 @@ sensitivity_S1(result)
     bound. `_buildBoundsInterpolant` is an internal function of SmoreBase.jl that this package
     calls directly; a change to its signature breaks `runSensitivity`.
 
-    An open side is read as `something(profile.ci_lower, prior_lb)`, with `prior_lb` the
-    minimum of `uq.fit_result.prior.distributions[i]`. If that SM prior distribution has
-    unlimited support, the table holds an infinite value at that CM parameter set. In the
-    grid cells around it, where that value has weight, the interpolated bound is infinite
-    and the draws are not finite, with no error. Where its weight is zero (on the edges of
-    those cells away from it, the neighboring CM parameter sets included), the
-    interpolation gives `0 * Inf = NaN`, and
-    `SmoreBase.sampleSMParametersInBounds` throws an `ArgumentError` saying that an
-    interpolated CI box may have crossed.
+    An open side is read as `something(profile.ci_lower, first(profile.profile_values))`,
+    and `something(profile.ci_upper, last(profile.profile_values))` on the other side. The
+    profile values are the grid that was swept, so they are finite: `quantifyUncertainty`
+    refuses a range with an infinite end.
 
 ## A design that is not a grid
 
