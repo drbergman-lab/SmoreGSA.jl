@@ -157,7 +157,7 @@ function runSensitivity(
     interpolator :: AbstractCIInterpolator = LinearCIInterp(),
     rng          :: AbstractRNG         = Random.default_rng(),
 )
-    _validatePriorVsSample(cm_sample, cm_prior)
+    validateCMPrior(cm_sample, cm_prior)
     n_cm       = length(cm_prior.distributions)
     f          = _buildCMCallable(sm, uqResults, cm_sample, cm_prior, conditions, times, outputFn, n_sm_samples, rng, interpolator)
     gsa_result = _runSensitivity(method, f, n_cm)

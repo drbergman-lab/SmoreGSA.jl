@@ -82,8 +82,8 @@ length(uq)
 ```
 
 !!! tierdev
-    `runSensitivity` reads, from each element of `uq`, `profiles[i].ci_lower`,
-    `profiles[i].ci_upper` and `fit_result.prior`. It does not check that `length(uq)`
+    `runSensitivity` reads the CI box of each element of `uq` with `SmoreBase.ciBox`: each
+    profile's `ci_lower` and `ci_upper`, or the end of its profiled range on an open side. It does not check that `length(uq)`
     equals the number of rows of `cm_sample.params`; a mismatch surfaces as an
     `ArgumentError` from `SmoreBase.reshapeToGrid`.
 
@@ -123,10 +123,9 @@ cm_prior_normal = ParameterPrior(
 ```
 
 !!! tierdev
-    The check is `_validatePriorVsGrid` in `src/sensitivity/sampling.jl`. It compares
-    `minimum(dist)` and `maximum(dist)` with the first and last value of each grid axis, once,
-    before the analysis starts. The number of CM parameters is taken from
-    `length(cm_prior.distributions)` and is not compared with the number of columns of
+    The check is `validateCMPrior` from SmoreBase.jl, called once before the analysis
+    starts. It compares `minimum(dist)` and `maximum(dist)` with the first and last value of
+    each grid axis, and also checks that `cm_prior` has one distribution per column of
     `cm_sample.params`.
 
 ## Run EFAST
