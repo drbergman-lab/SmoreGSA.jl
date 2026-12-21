@@ -82,8 +82,8 @@ length(uq)
 ```
 
 !!! tierdev
-    `runSensitivity` reads, from each element of `uq`, `profiles[i].ci_lower`,
-    `profiles[i].ci_upper` and `fit_result.prior`. It does not check that `length(uq)`
+    `runSensitivity` reads the CI box of each element of `uq` with `SmoreBase.ciBox`: each
+    profile's `ci_lower` and `ci_upper`, or the end of its profiled range on an open side. It does not check that `length(uq)`
     equals the number of rows of `cm_sample.params`; a mismatch surfaces as an
     `ArgumentError` from `SmoreBase.reshapeToGrid`.
 

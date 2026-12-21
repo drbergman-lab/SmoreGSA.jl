@@ -11,6 +11,11 @@ using Random
 _sm_fn(t, p, _cond) = reshape(p[1] .* exp.(-p[2] .* t), :, 1)
 const _sm = CustomSurrogateModel(fn = _sm_fn)
 
+# A ProfileLikelihoodResult for CM parameter set 1 of a one-row SMFitResult.
+_plr(pcs, fit, t, method) = ProfileLikelihoodResult(
+    1, fit.parameters[1, :], fit.initial_parameters[1, :], -fit.errors[1], fit.converged[1],
+    fit.prior, pcs, t, method)
+
 # Build a minimal ProfileLikelihoodResult for a given CM param_set.
 function _make_uq(a_true, b_true; ci_frac=0.2, lb=[0.0, 0.0], ub=[5.0, 5.0])
     prior  = ParameterPrior(lb, ub; names=["a", "b"])
@@ -20,7 +25,7 @@ function _make_uq(a_true, b_true; ci_frac=0.2, lb=[0.0, 0.0], ub=[5.0, 5.0])
                           a_true * (1 - ci_frac), a_true * (1 + ci_frac), -1.92, 0.0)
     pc_b   = ProfileCurve(2, "b", collect(range(lb[2], ub[2], 20)), zeros(20), zeros(20, 2),
                           b_true * (1 - ci_frac), b_true * (1 + ci_frac), -1.92, 0.0)
-    return ProfileLikelihoodResult([pc_a, pc_b], fit, collect(range(0.0, 5.0, 10)), ProfileLikelihood(n_points = 20))
+    return _plr([pc_a, pc_b], fit, collect(range(0.0, 5.0, 10)), ProfileLikelihood(n_points = 20))
 end
 
 const _t        = collect(range(0.0, 5.0, 10))
@@ -104,7 +109,7 @@ end
                               a_true * 0.8, a_true * 1.2, -1.92, 0.0)
         pc_b   = ProfileCurve(2, "b", collect(range(0.0, 5.0, 20)), zeros(20), zeros(20, 2),
                               nothing, nothing, -1.92, 0.0)
-        return ProfileLikelihoodResult([pc_a, pc_b], fit, _t, ProfileLikelihood(n_points = 20))
+        return _plr([pc_a, pc_b], fit, _t, ProfileLikelihood(n_points = 20))
     end
 
     uq_partial = [_make_uq_partial_ci(Float64(k), 0.5) for k in 1:5]
@@ -130,7 +135,7 @@ end
                           1.5, 2.5, -1.92, 0.0)
     pc_b   = ProfileCurve(2, "b", collect(range(1.0, 3.0, 20)), zeros(20), zeros(20, 2),
                           nothing, nothing, -1.92, 0.0)
-    uq     = ProfileLikelihoodResult([pc_a, pc_b], fit, _t, ProfileLikelihood(n_points = 20))
+    uq     = _plr([pc_a, pc_b], fit, _t, ProfileLikelihood(n_points = 20))
 
     lb_table, ub_table = SmoreGSA._ciBoundTables([uq, uq])
     @test size(lb_table) == (2, 2)

@@ -228,8 +228,8 @@ Both registries must be installed for any of this to resolve: General and
 - The number of CM parameters is `length(cm_prior.distributions)`; it is not checked against
   the columns of `cm_sample.params`. A mismatch fails further in, with an error that does
   not name the cause (a `BoundsError` when the prior is the shorter one).
-- An open CI side falls back to the end of the SM prior range stored in
-  `uq.fit_result.prior`, not to the range given to `ProfileLikelihood(bounds = ...)`.
+- An open CI side falls back to the end of the profiled range (`SmoreBase.ciBox`), which is
+  the range given to `ProfileLikelihood(bounds = ...)`, or the SM prior range when that is unset.
 - `Morris` is `GlobalSensitivity.Morris` itself, not a wrapper. `EFAST` is a local type
   because `gsa` needs `samples` as a keyword for eFAST.
 - Four SmoreBase.jl functions used here are internal there: `_buildBoundsInterpolant`,
